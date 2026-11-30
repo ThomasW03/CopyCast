@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "appTitle": "CopyCast",
+  "@appTitle": {
+    "description": "Name of the application, shown in the window title."
+  },
+  "homeTitle": "Library",
+  "@homeTitle": {
+    "description": "Title of the home screen."
+  },
+  "homeEmpty": "No media yet.",
+  "@homeEmpty": {
+    "description": "Shown on the home screen when the library is empty."
+  }
+}
