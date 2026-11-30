@@ -41,7 +41,9 @@
 
           editorconfig-checker = {
             enable = true;
-            excludes = ["flake.lock"];
+            # Generated, never edited by hand: the Windows and Linux runners
+            # that `flutter create` writes.
+            excludes = ["flake.lock" "^app/(windows|linux)/"];
           };
 
           commitizen.enable = true;
