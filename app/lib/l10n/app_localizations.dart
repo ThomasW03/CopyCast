@@ -110,11 +110,47 @@ abstract class AppLocalizations {
   /// **'Library'**
   String get homeTitle;
 
-  /// Shown on the home screen when the library is empty.
+  /// Home section that lists the movies.
   ///
   /// In en, this message translates to:
-  /// **'No media yet.'**
-  String get homeEmpty;
+  /// **'Movies'**
+  String get sectionMovies;
+
+  /// Home section that lists the TV series.
+  ///
+  /// In en, this message translates to:
+  /// **'Series'**
+  String get sectionSeries;
+
+  /// Home section that lists the music.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get sectionMusic;
+
+  /// Home section that lists the podcasts.
+  ///
+  /// In en, this message translates to:
+  /// **'Podcasts'**
+  String get sectionPodcasts;
+
+  /// Home section that opens the settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get sectionSettings;
+
+  /// Shown on a section that is not built yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon.'**
+  String get comingSoon;
+
+  /// Button that returns to the previous screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
 }
 
 class _AppLocalizationsDelegate

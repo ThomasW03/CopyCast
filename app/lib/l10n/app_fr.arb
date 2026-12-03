@@ -2,5 +2,11 @@
   "@@locale": "fr",
   "appTitle": "CopyCast",
   "homeTitle": "Bibliothèque",
-  "homeEmpty": "Aucun média pour l'instant."
+  "sectionMovies": "Films",
+  "sectionSeries": "Séries",
+  "sectionMusic": "Musique",
+  "sectionPodcasts": "Podcasts",
+  "sectionSettings": "Réglages",
+  "comingSoon": "Bientôt disponible.",
+  "back": "Retour"
 }

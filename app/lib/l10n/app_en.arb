@@ -8,8 +8,32 @@
   "@homeTitle": {
     "description": "Title of the home screen."
   },
-  "homeEmpty": "No media yet.",
-  "@homeEmpty": {
-    "description": "Shown on the home screen when the library is empty."
+  "sectionMovies": "Movies",
+  "@sectionMovies": {
+    "description": "Home section that lists the movies."
+  },
+  "sectionSeries": "Series",
+  "@sectionSeries": {
+    "description": "Home section that lists the TV series."
+  },
+  "sectionMusic": "Music",
+  "@sectionMusic": {
+    "description": "Home section that lists the music."
+  },
+  "sectionPodcasts": "Podcasts",
+  "@sectionPodcasts": {
+    "description": "Home section that lists the podcasts."
+  },
+  "sectionSettings": "Settings",
+  "@sectionSettings": {
+    "description": "Home section that opens the settings."
+  },
+  "comingSoon": "Coming soon.",
+  "@comingSoon": {
+    "description": "Shown on a section that is not built yet."
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Button that returns to the previous screen."
   }
 }

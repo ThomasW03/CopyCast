@@ -1,0 +1,104 @@
+import 'package:material_ui/material_ui.dart';
+
+/// Makes any widget reachable and usable from a remote.
+///
+/// Every screen builds its buttons, tiles and cards with this widget, so the
+/// focus looks and behaves the same everywhere:
+/// - a thick border and a small zoom show the focus, whatever the input mode
+///   (Flutter hides the focus after a mouse click; a television must not);
+/// - Enter, Select, the gamepad A button, a click or a tap call [onActivate];
+/// - the focused widget scrolls into view;
+/// - screen readers announce [label] as a button.
+class TvFocusable extends StatefulWidget {
+  const TvFocusable({
+    super.key,
+    required this.label,
+    required this.onActivate,
+    required this.child,
+    this.autofocus = false,
+    this.focusNode,
+  });
+
+  /// What a screen reader says, for example "Movies".
+  final String label;
+
+  final VoidCallback onActivate;
+  final Widget child;
+
+  /// Give the focus to this widget when its screen opens. Each screen sets it
+  /// on exactly one widget, so the focus is never lost on a screen change.
+  final bool autofocus;
+
+  final FocusNode? focusNode;
+
+  /// Thickness of the focus border.
+  static const borderWidth = 4.0;
+
+  @override
+  State<TvFocusable> createState() => _TvFocusableState();
+}
+
+class _TvFocusableState extends State<TvFocusable> {
+  var _focused = false;
+
+  void _onFocusChange(bool focused) {
+    setState(() => _focused = focused);
+    if (focused) _scrollIntoView();
+  }
+
+  void _scrollIntoView() {
+    Scrollable.ensureVisible(
+      context,
+      alignment: 0.5,
+      duration: _animationDuration(context),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final duration = _animationDuration(context);
+    return FocusableActionDetector(
+      autofocus: widget.autofocus,
+      focusNode: widget.focusNode,
+      onFocusChange: _onFocusChange,
+      mouseCursor: SystemMouseCursors.click,
+      actions: <Type, Action<Intent>>{
+        ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) {
+          widget.onActivate();
+          return null;
+        }),
+      },
+      child: Semantics(
+        button: true,
+        label: widget.label,
+        excludeSemantics: true,
+        onTap: widget.onActivate,
+        child: GestureDetector(
+          onTap: widget.onActivate,
+          child: AnimatedScale(
+            scale: _focused ? 1.05 : 1.0,
+            duration: duration,
+            child: AnimatedContainer(
+              duration: duration,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: _focused ? theme.focusColor : Colors.transparent,
+                  width: TvFocusable.borderWidth,
+                ),
+              ),
+              child: widget.child,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// No animation when the system asks to reduce motion.
+Duration _animationDuration(BuildContext context) {
+  final reduceMotion = MediaQuery.maybeDisableAnimationsOf(context) ?? false;
+  return reduceMotion ? Duration.zero : const Duration(milliseconds: 120);
+}

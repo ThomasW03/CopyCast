@@ -9,20 +9,23 @@ void main() {
 
     expect(find.byType(HomePage), findsOneWidget);
     expect(find.text('Library'), findsOneWidget);
-    expect(find.text('No media yet.'), findsOneWidget);
+    expect(find.text('Movies'), findsOneWidget);
+    expect(find.text('Settings'), findsOneWidget);
   });
 
   testWidgets('the home screen is shown in French', (tester) async {
     await tester.pumpWidget(const CopyCastApp(locale: Locale('fr')));
 
     expect(find.text('Bibliothèque'), findsOneWidget);
-    expect(find.text("Aucun média pour l'instant."), findsOneWidget);
+    expect(find.text('Films'), findsOneWidget);
+    expect(find.text('Réglages'), findsOneWidget);
   });
 
   testWidgets('the text is large enough to read from the sofa', (tester) async {
     await tester.pumpWidget(const CopyCastApp(locale: Locale('en')));
 
-    final text = tester.widget<Text>(find.text('No media yet.'));
-    expect(text.style?.fontSize, greaterThanOrEqualTo(24));
+    final text = tester.widget<Text>(find.text('Movies'));
+    final style = DefaultTextStyle.of(tester.element(find.text('Movies'))).style.merge(text.style);
+    expect(style.fontSize, greaterThanOrEqualTo(24));
   });
 }

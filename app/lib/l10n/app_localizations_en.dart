@@ -16,5 +16,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeTitle => 'Library';
 
   @override
-  String get homeEmpty => 'No media yet.';
+  String get sectionMovies => 'Movies';
+
+  @override
+  String get sectionSeries => 'Series';
+
+  @override
+  String get sectionMusic => 'Music';
+
+  @override
+  String get sectionPodcasts => 'Podcasts';
+
+  @override
+  String get sectionSettings => 'Settings';
+
+  @override
+  String get comingSoon => 'Coming soon.';
+
+  @override
+  String get back => 'Back';
 }

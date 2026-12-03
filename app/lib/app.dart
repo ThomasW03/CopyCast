@@ -1,4 +1,5 @@
 import 'package:copycast_app/features/home/home_page.dart';
+import 'package:copycast_app/focus/tv_shortcuts.dart';
 import 'package:copycast_app/l10n/app_localizations.dart';
 import 'package:copycast_app/theme/tv_theme.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show GlobalCupertinoLocalizations;
@@ -19,6 +20,8 @@ class CopyCastApp extends StatelessWidget {
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context)!.appTitle,
       theme: buildTvTheme(),
+      shortcuts: {...WidgetsApp.defaultShortcuts, ...tvShortcuts},
+      actions: {...WidgetsApp.defaultActions, ...tvActions()},
       locale: locale,
       // Material and Cupertino come from material_ui and cupertino_ui, the
       // packages MaterialApp uses. The generated list points to the older
