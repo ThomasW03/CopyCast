@@ -3,6 +3,9 @@
 .env.*
 !.env.example
 
+# Managed by git-hooks
+.pre-commit-config.yaml
+
 # Dependencies
 node_modules/
 .venv/
