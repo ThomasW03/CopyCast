@@ -44,6 +44,8 @@ fix(remote): reject unpaired devices
 docs(extensions): add manifest reference
 ```
 
+This is enforced by using [`commitizen`](https://github.com/commitizen-tools/commitizen) as a `commit-msg` [git hook](#code-quality).
+
 ## Pull requests
 
 - Keep them small and focused on one issue.
@@ -55,11 +57,11 @@ docs(extensions): add manifest reference
 
 ## Code quality
 
-Linters and formatters run through pre-commit and in CI. Install the hooks once after cloning:
+We use [git-hooks](https://github.com/cachix/git-hooks.nix), a nix wrapper around [pre-commit](https://pre-commit.com) for both local and CI checks of code formatting and other basic rules.
 
-```bash
-pre-commit install
-```
+This requires a working nix installation to run locally (installs: [linux](https://nixos.org/download/#nix-install-linux), [macOS](https://nixos.org/download/#nix-install-macos), [WSL](https://nixos.org/download/#nix-install-windows)), then you can simply run `nix flake check` to run the checks explicitly, nix will automatically install all the required system dependencies to your nix store.
+
+Any dev shell entered with `nix develop` will have all the git hooks installed in `.git/hooks`, so the checks will run automatically each time you commit.
 
 ## Use of AI
 
