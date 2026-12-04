@@ -34,6 +34,9 @@ flutter test
 | `lib/theme/` | Theme made for a television (large text, high contrast) |
 | `lib/l10n/` | Texts in French and English (`.arb` files, source of truth) |
 | `lib/features/<name>/` | One folder per screen or feature |
+| `lib/focus/` | Remote, keyboard and gamepad navigation (`TvFocusable`) |
+| `lib/widgets/` | Shared widgets: buttons, loading, error and empty states (`LoadView`) |
+| `lib/daemon_scope.dart` | Gives every screen the daemon client |
 | `test/` | Widget tests |
 
 Generated files are committed: `lib/l10n/app_localizations*.dart`. Regenerate them after changing an `.arb` file:

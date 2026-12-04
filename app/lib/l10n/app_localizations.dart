@@ -151,6 +151,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back'**
   String get back;
+
+  /// Heading of the row of media on the home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'In your library'**
+  String get inYourLibrary;
+
+  /// Read by screen readers while data loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading…'**
+  String get loading;
+
+  /// Button that loads the data again after an error.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
+
+  /// Shown when the daemon cannot be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'The CopyCast service does not answer. Check that it is running on this computer.'**
+  String get errorUnreachable;
+
+  /// Shown when the daemon answered with an error.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong ({code}).'**
+  String errorWithCode(String code);
+
+  /// Shown on a section with no media.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing here yet.'**
+  String get emptySection;
+
+  /// Shown on the home screen when the library has no media.
+  ///
+  /// In en, this message translates to:
+  /// **'The library is empty.'**
+  String get emptyLibrary;
+
+  /// Label of the search box.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// Shown when the search finds nothing.
+  ///
+  /// In en, this message translates to:
+  /// **'No result for “{query}”.'**
+  String noResults(String query);
+
+  /// Button that plays the media.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
+  /// Shown when Play is pressed before the player exists.
+  ///
+  /// In en, this message translates to:
+  /// **'The player is coming soon.'**
+  String get playerComingSoon;
 }
 
 class _AppLocalizationsDelegate

@@ -35,5 +35,59 @@
   "back": "Back",
   "@back": {
     "description": "Button that returns to the previous screen."
+  },
+  "inYourLibrary": "In your library",
+  "@inYourLibrary": {
+    "description": "Heading of the row of media on the home screen."
+  },
+  "loading": "Loading…",
+  "@loading": {
+    "description": "Read by screen readers while data loads."
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "Button that loads the data again after an error."
+  },
+  "errorUnreachable": "The CopyCast service does not answer. Check that it is running on this computer.",
+  "@errorUnreachable": {
+    "description": "Shown when the daemon cannot be reached."
+  },
+  "errorWithCode": "Something went wrong ({code}).",
+  "@errorWithCode": {
+    "description": "Shown when the daemon answered with an error.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "emptySection": "Nothing here yet.",
+  "@emptySection": {
+    "description": "Shown on a section with no media."
+  },
+  "emptyLibrary": "The library is empty.",
+  "@emptyLibrary": {
+    "description": "Shown on the home screen when the library has no media."
+  },
+  "search": "Search",
+  "@search": {
+    "description": "Label of the search box."
+  },
+  "noResults": "No result for “{query}”.",
+  "@noResults": {
+    "description": "Shown when the search finds nothing.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "play": "Play",
+  "@play": {
+    "description": "Button that plays the media."
+  },
+  "playerComingSoon": "The player is coming soon.",
+  "@playerComingSoon": {
+    "description": "Shown when Play is pressed before the player exists."
   }
 }

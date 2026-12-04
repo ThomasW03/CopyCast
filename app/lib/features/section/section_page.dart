@@ -3,8 +3,8 @@ import 'package:copycast_app/focus/tv_focusable.dart';
 import 'package:copycast_app/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Placeholder of a section until its screen is built (#34 for the library,
-/// #39 for the settings). Its Back button has the focus.
+/// Placeholder of a section until its screen is built (#39 for the
+/// settings). Its Back button has the focus.
 class SectionPage extends StatelessWidget {
   const SectionPage({super.key, required this.section});
 
