@@ -30,18 +30,11 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - uses: actions/cache@v6
-        with:
-          path: ~/.cache/pre-commit
-          key: pre-commit-${{ hashFiles('.pre-commit-config.yaml') }}
-      - run: pip install pre-commit
-      - run: pre-commit run --all-files --show-diff-on-failure
+    - uses: actions/checkout@v7
+    - uses: cachix/install-nix-action@v32
+
+    - name: Run nix flake check
+      run: nix flake check -L --show-trace --no-write-lock-file
 
   # Pull requests are squash-merged, so the PR title becomes the commit message on main.
   pr-title:
