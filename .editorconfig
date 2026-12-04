@@ -19,3 +19,6 @@ indent_style = tab
 
 [*.{bat,ps1}]
 end_of_line = crlf
+
+[*.nix]
+indent_size = 2
