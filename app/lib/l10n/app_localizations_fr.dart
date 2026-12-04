@@ -35,4 +35,42 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get back => 'Retour';
+
+  @override
+  String get inYourLibrary => 'Dans votre bibliothèque';
+
+  @override
+  String get loading => 'Chargement…';
+
+  @override
+  String get retry => 'Réessayer';
+
+  @override
+  String get errorUnreachable =>
+      'Le service CopyCast ne répond pas. Vérifiez qu’il tourne sur cet ordinateur.';
+
+  @override
+  String errorWithCode(String code) {
+    return 'Une erreur est survenue ($code).';
+  }
+
+  @override
+  String get emptySection => 'Rien ici pour l’instant.';
+
+  @override
+  String get emptyLibrary => 'La bibliothèque est vide.';
+
+  @override
+  String get search => 'Rechercher';
+
+  @override
+  String noResults(String query) {
+    return 'Aucun résultat pour « $query ».';
+  }
+
+  @override
+  String get play => 'Lire';
+
+  @override
+  String get playerComingSoon => 'Le lecteur arrive bientôt.';
 }

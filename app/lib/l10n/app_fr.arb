@@ -8,5 +8,16 @@
   "sectionPodcasts": "Podcasts",
   "sectionSettings": "Réglages",
   "comingSoon": "Bientôt disponible.",
-  "back": "Retour"
+  "back": "Retour",
+  "inYourLibrary": "Dans votre bibliothèque",
+  "loading": "Chargement…",
+  "retry": "Réessayer",
+  "errorUnreachable": "Le service CopyCast ne répond pas. Vérifiez qu’il tourne sur cet ordinateur.",
+  "errorWithCode": "Une erreur est survenue ({code}).",
+  "emptySection": "Rien ici pour l’instant.",
+  "emptyLibrary": "La bibliothèque est vide.",
+  "search": "Rechercher",
+  "noResults": "Aucun résultat pour « {query} ».",
+  "play": "Lire",
+  "playerComingSoon": "Le lecteur arrive bientôt."
 }
