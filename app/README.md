@@ -4,7 +4,7 @@ Flutter desktop app for Windows and Linux. It shows the library and plays the me
 
 ## Requirements
 
-- Flutter stable (3.50 or later), with Dart included.
+- Flutter 3.50.1 (stable), with Dart included. The version is pinned in `pubspec.yaml` (`environment.flutter`), and CI uses the same one: change it there to upgrade.
 - Windows: Visual Studio 2022 with the "Desktop development with C++" workload, and Developer Mode turned on (`start ms-settings:developers`). Developer Mode is needed because Flutter plugins use symbolic links.
 - Linux: the packages listed in the Flutter documentation for Linux desktop, plus `libmpv` through `media_kit_libs_linux`.
 
