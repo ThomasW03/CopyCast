@@ -66,14 +66,35 @@ jobs:
       - run: cargo test --locked
       - run: cargo build --release --locked
 
-  # Add the jobs of app, mobile and extensions here as their code lands,
+  # Analysis, tests and generated files of the Flutter living-room app.
+  app:
+    name: App
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version-file: app/pubspec.yaml
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - name: Check the generated translations are committed
+        run: |
+          flutter gen-l10n
+          git diff --exit-code -- lib/l10n
+      - run: flutter analyze
+      - run: flutter test
+
+  # Add the jobs of mobile and extensions here as their code lands,
   # and list them in `needs` below.
 
   # Single required status check for branch protection: it stays valid as jobs are added.
   ci-ok:
     name: CI OK
     if: always()
-    needs: [secrets, lint, pr-title, core]
+    needs: [secrets, lint, pr-title, core, app]
     runs-on: ubuntu-latest
     steps:
       - name: Fail if a required job failed or was cancelled

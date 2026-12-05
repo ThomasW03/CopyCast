@@ -1,4 +1,4 @@
-# Keeps the pinned GitHub Actions SHAs up to date.
+# Keeps the pinned GitHub Actions SHAs and the Dart dependencies up to date.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -7,3 +7,11 @@ updates:
       interval: weekly
     commit-message:
       prefix: "ci"
+
+  - package-ecosystem: pub
+    directory: /app
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "build"
+      include: scope
