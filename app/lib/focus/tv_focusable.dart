@@ -46,12 +46,17 @@ class _TvFocusableState extends State<TvFocusable> {
     if (focused) _scrollIntoView();
   }
 
+  /// Waits for the end of the frame: the focus can arrive before the first
+  /// layout, when there is no size to scroll to yet.
   void _scrollIntoView() {
-    Scrollable.ensureVisible(
-      context,
-      alignment: 0.5,
-      duration: _animationDuration(context),
-    );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        alignment: 0.5,
+        duration: _animationDuration(context),
+      );
+    });
   }
 
   @override

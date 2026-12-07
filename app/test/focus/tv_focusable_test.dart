@@ -37,6 +37,24 @@ Color? _borderColor(WidgetTester tester, String name) {
 }
 
 void main() {
+  testWidgets('taking the focus before the first layout does not throw', (tester) async {
+    // On a real device the autofocus can land between build and layout.
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: TvFocusable(label: 'first', autofocus: true, onActivate: () {}, child: const Text('first')),
+          ),
+        ),
+      ),
+      phase: EnginePhase.build,
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(focusedLabel(), 'first');
+  });
+
   testWidgets('the focused widget has a visible border, the others none', (tester) async {
     await tester.pumpWidget(_twoBoxes(activated: []));
     await tester.pumpAndSettle();
