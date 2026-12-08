@@ -66,7 +66,7 @@ events.events.listen((event) {
 - `EventStream` reconnects by itself, waiting 1 s, 2 s, 4 s... up to 30 s. `status` tells a screen when to show "reconnecting".
 - Set `client.token` once the device is paired: it is sent as `Authorization: Bearer ...`. The daemon does not check it yet (issue #9).
 - An event of an unknown type becomes an `UnknownEvent`, so a newer daemon does not break this app. An unknown media kind or status is refused.
-- The daemon routes are stubs for now: `getLibraryItem` returns the same item whatever the id, where the contract says `404`. The client handles the `404`, but it cannot be seen against the current daemon.
+- The daemon routes are stubs for now: the library holds a few example items of each kind.
 - Tests parse every file of `contracts/fixtures/`. When the contract changes, change the fixture first and the tests show what to update here.
 
 ## Conventions

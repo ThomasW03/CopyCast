@@ -12,16 +12,38 @@ async fn library_items_are_served_from_the_fixture() {
     let (status, body) = get_json(test_state().await, "/api/v1/library/items").await;
 
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body.as_array().unwrap().len(), 3);
+    assert_eq!(body.as_array().unwrap().len(), 9);
     assert_eq!(body[0]["title"], "Big Buck Bunny");
 }
 
 #[tokio::test]
+async fn library_items_are_filtered_by_kind() {
+    for kind in ["movie", "episode", "track", "podcast_episode"] {
+        let uri = format!("/api/v1/library/items?kind={kind}");
+
+        let (status, body) = get_json(test_state().await, &uri).await;
+
+        assert_eq!(status, StatusCode::OK);
+        let items = body.as_array().unwrap();
+        assert!(!items.is_empty());
+        assert!(items.iter().all(|item| item["kind"] == kind));
+    }
+}
+
+#[tokio::test]
 async fn a_single_library_item_is_served() {
-    let (status, body) = get_json(test_state().await, "/api/v1/library/items/1").await;
+    let (status, body) = get_json(test_state().await, "/api/v1/library/items/6").await;
 
     assert_eq!(status, StatusCode::OK);
-    assert_eq!(body["id"], 1);
+    assert_eq!(body["id"], 6);
+}
+
+#[tokio::test]
+async fn an_unknown_library_item_is_not_found() {
+    let (status, body) = get_json(test_state().await, "/api/v1/library/items/999").await;
+
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body["code"], "not_found");
 }
 
 #[tokio::test]
