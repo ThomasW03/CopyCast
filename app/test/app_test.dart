@@ -10,7 +10,7 @@ void main() {
     await tester.pumpWidget(CopyCastApp(locale: const Locale('en'), client: FakeDaemon().client));
 
     expect(find.byType(HomePage), findsOneWidget);
-    expect(find.text('Library'), findsOneWidget);
+    expect(find.text('CopyCast Video Club'), findsOneWidget);
     expect(find.text('Movies'), findsOneWidget);
     expect(find.text('Settings'), findsOneWidget);
   });
@@ -18,7 +18,7 @@ void main() {
   testWidgets('the home screen is shown in French', (tester) async {
     await tester.pumpWidget(CopyCastApp(locale: const Locale('fr'), client: FakeDaemon().client));
 
-    expect(find.text('Bibliothèque'), findsOneWidget);
+    expect(find.text('CopyCast Vidéo Club'), findsOneWidget);
     expect(find.text('Films'), findsOneWidget);
     expect(find.text('Réglages'), findsOneWidget);
   });

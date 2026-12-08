@@ -4,6 +4,8 @@ import 'package:copycast_app/app.dart';
 import 'package:copycast_app/features/home/home_page.dart';
 import 'package:copycast_app/features/library/media_detail_page.dart';
 import 'package:copycast_app/features/library/media_grid_page.dart';
+import 'package:copycast_app/theme/tv_theme.dart';
+import 'package:copycast_app/widgets/cassette_loader.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +43,15 @@ void main() {
       expect(focusedLabel(), 'Movies');
     });
 
+    testWidgets('keeps the resume and new arrivals shelves, empty for now', (tester) async {
+      await _openApp(tester, FakeDaemon());
+
+      expect(find.text('Continue watching'), findsOneWidget);
+      expect(find.text('Nothing to resume yet.'), findsOneWidget);
+      expect(find.text('New arrivals'), findsOneWidget);
+      expect(find.text('No new arrivals yet.'), findsOneWidget);
+    });
+
     testWidgets('the down arrow reaches the items, Enter opens one', (tester) async {
       await _openApp(tester, FakeDaemon());
 
@@ -59,6 +70,25 @@ void main() {
       expect(focusedLabel(), 'Movies');
     });
 
+    testWidgets('only the current section label is red, also from the shelf', (tester) async {
+      Color? fill(String label) {
+        final box = tester.widget<Container>(find.ancestor(of: find.text(label), matching: find.byType(Container)).first);
+        return (box.decoration! as BoxDecoration).color;
+      }
+
+      await _openApp(tester, FakeDaemon());
+      expect(fill('Movies'), VideoClubColors.red);
+      expect(fill('Series'), VideoClubColors.cream);
+
+      await press(tester, LogicalKeyboardKey.arrowRight);
+      expect(fill('Movies'), VideoClubColors.cream);
+      expect(fill('Series'), VideoClubColors.red);
+
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(focusedLabel(), isNot('Series'));
+      expect(fill('Series'), VideoClubColors.red);
+    });
+
     testWidgets('an empty library says so', (tester) async {
       await _openApp(tester, FakeDaemon(items: []));
 
@@ -67,16 +97,16 @@ void main() {
   });
 
   group('grid', () {
-    testWidgets('shows a spinner while the daemon answers', (tester) async {
+    testWidgets('shows the rewinding cassette while the daemon answers', (tester) async {
       final daemon = FakeDaemon()..answer = Completer<void>();
       await _openApp(tester, daemon, settle: false);
       await tester.pump();
 
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(CassetteLoader), findsOneWidget);
 
       daemon.answer!.complete();
       await tester.pumpAndSettle();
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(CassetteLoader), findsNothing);
     });
 
     testWidgets('lists the movies with their year, the first one focused', (tester) async {
@@ -86,6 +116,7 @@ void main() {
       expect(find.byType(MediaGridPage), findsOneWidget);
       expect(find.text('Sintel'), findsOneWidget);
       expect(find.text('2010'), findsOneWidget);
+      expect(find.text('3 movies'), findsOneWidget);
       expect(focusedLabel(), 'Big Buck Bunny, 2008');
       expect(daemon.requests.last, '/api/v1/library/items');
     });
@@ -97,6 +128,7 @@ void main() {
       await press(tester, LogicalKeyboardKey.enter);
 
       expect(find.textContaining('does not answer'), findsOneWidget);
+      expect(find.text('No signal'), findsOneWidget);
       expect(focusedLabel(), 'Try again');
 
       daemon.failing = false;
@@ -115,6 +147,38 @@ void main() {
       await press(tester, LogicalKeyboardKey.arrowDown);
       expect(_searchHasFocus(tester), isFalse);
       expect(focusedLabel(), isNotNull);
+    });
+  });
+
+  group('button', () {
+    testWidgets('is red only while it has the focus', (tester) async {
+      Color? fill(String label) {
+        final box = tester.widget<Container>(find.ancestor(of: find.text(label), matching: find.byType(Container)).first);
+        return (box.decoration! as BoxDecoration).color;
+      }
+
+      final daemon = FakeDaemon();
+      await _openApp(tester, daemon);
+      daemon.failing = true;
+      await press(tester, LogicalKeyboardKey.enter);
+
+      expect(fill('Try again'), VideoClubColors.red);
+      expect(fill('Back'), VideoClubColors.surface);
+
+      await press(tester, LogicalKeyboardKey.arrowRight);
+
+      expect(fill('Try again'), VideoClubColors.surface);
+      expect(fill('Back'), VideoClubColors.red);
+    });
+  });
+
+  group('empty section', () {
+    testWidgets('keeps its title and focuses Back', (tester) async {
+      await _openMovies(tester, FakeDaemon(items: []));
+
+      expect(find.text('Movies'), findsOneWidget);
+      expect(find.text('Nothing on this shelf yet.'), findsOneWidget);
+      expect(focusedLabel(), 'Back');
     });
   });
 
@@ -188,7 +252,7 @@ void main() {
     testWidgets('an item the daemon does not know shows its error code', (tester) async {
       await _openApp(tester, FakeDaemon());
       final home = tester.element(find.byType(HomePage));
-      Navigator.of(home).push(MaterialPageRoute<void>(builder: (_) => const MediaDetailPage(itemId: 999, title: 'Gone')));
+      Navigator.of(home).push(MaterialPageRoute<void>(builder: (_) => const MediaDetailPage(itemId: 999)));
       await tester.pumpAndSettle();
 
       expect(find.text('Something went wrong (not_found).'), findsOneWidget);

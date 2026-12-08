@@ -1,14 +1,16 @@
 import 'package:copycast_app/api/errors.dart';
 import 'package:copycast_app/l10n/app_localizations.dart';
+import 'package:copycast_app/widgets/cassette_loader.dart';
+import 'package:copycast_app/widgets/no_signal.dart';
 import 'package:copycast_app/widgets/tv_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Loads data from the daemon and shows the loading, error, empty or loaded
 /// state, the same way on every screen.
 ///
-/// On a full screen ([compact] false) the error and empty states give the
-/// focus to a button, so the remote is never left with nothing to focus:
-/// Try again on an error, Back when there is nothing to show.
+/// On a full screen ([compact] false) the error state gives the focus to Try
+/// again, so the remote is never left with nothing to focus. An unreachable
+/// daemon shows the "No signal" screen.
 /// A compact view is one part of a screen that has other buttons: it takes
 /// no focus and shows no Back button.
 class LoadView<T> extends StatefulWidget {
@@ -17,17 +19,23 @@ class LoadView<T> extends StatefulWidget {
     required this.load,
     required this.builder,
     this.isEmpty,
-    this.emptyMessage,
     this.compact = false,
-  });
+    this.emptyBuilder,
+    this.errorBuilder,
+  }) : assert(isEmpty == null || emptyBuilder != null, 'an empty state needs its own look');
 
   final Future<T> Function() load;
   final Widget Function(BuildContext context, T data) builder;
 
   /// Whether the loaded data has nothing to show. Null: never empty.
   final bool Function(T data)? isEmpty;
-  final String? emptyMessage;
   final bool compact;
+
+  /// The screen's look for the empty state, required with [isEmpty].
+  final WidgetBuilder? emptyBuilder;
+
+  /// A screen's own look for the error state, in place of the standard one.
+  final Widget Function(BuildContext context, Object error, VoidCallback retry)? errorBuilder;
 
   @override
   State<LoadView<T>> createState() => _LoadViewState<T>();
@@ -55,42 +63,32 @@ class _LoadViewState<T> extends State<LoadView<T>> {
       future: _future,
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
-          return _Loading(label: strings.loading);
+          return _Loading(label: strings.loading, caption: strings.rewinding);
         }
         if (snapshot.hasError) {
-          return _Message(
-            icon: Icons.error_outline,
-            text: describeLoadError(snapshot.error!, strings),
-            compact: widget.compact,
-            actions: [
-              TvButton(label: strings.retry, icon: Icons.refresh, autofocus: !widget.compact, onActivate: _retry),
-              if (!widget.compact && Navigator.of(context).canPop()) _backButton(context, strings, autofocus: false),
-            ],
-          );
+          final custom = widget.errorBuilder;
+          if (custom != null) return custom(context, snapshot.error!, _retry);
+          return _error(context, strings, snapshot.error!);
         }
         final data = snapshot.data as T;
-        if (widget.isEmpty?.call(data) ?? false) {
-          return _Message(
-            icon: Icons.inbox_outlined,
-            text: widget.emptyMessage ?? '',
-            compact: widget.compact,
-            actions: [
-              if (!widget.compact && Navigator.of(context).canPop()) _backButton(context, strings, autofocus: true),
-            ],
-          );
-        }
+        if (widget.isEmpty?.call(data) ?? false) return widget.emptyBuilder!(context);
         return widget.builder(context, data);
       },
     );
   }
 
-  Widget _backButton(BuildContext context, AppLocalizations strings, {required bool autofocus}) {
-    return TvButton(
-      label: strings.back,
-      icon: Icons.arrow_back,
-      autofocus: autofocus,
-      onActivate: () => Navigator.of(context).maybePop(),
-    );
+  Widget _error(BuildContext context, AppLocalizations strings, Object error) {
+    final compact = widget.compact;
+    final actions = <Widget>[
+      TvButton(label: strings.retry, autofocus: !compact, onActivate: _retry),
+      if (!compact && Navigator.of(context).canPop())
+        TvButton(label: strings.back, onActivate: () => Navigator.of(context).maybePop()),
+    ];
+    final text = describeLoadError(error, strings);
+    if (!compact && error is ConnectionException) {
+      return NoSignal(title: strings.noSignal, message: text, actions: actions);
+    }
+    return _Message(text: text, compact: compact, actions: actions);
   }
 }
 
@@ -105,9 +103,10 @@ String describeLoadError(Object error, AppLocalizations strings) {
 }
 
 class _Loading extends StatelessWidget {
-  const _Loading({required this.label});
+  const _Loading({required this.label, required this.caption});
 
   final String label;
+  final String caption;
 
   @override
   Widget build(BuildContext context) {
@@ -117,7 +116,7 @@ class _Loading extends StatelessWidget {
         child: Semantics(
           liveRegion: true,
           label: label,
-          child: const ExcludeSemantics(child: CircularProgressIndicator()),
+          child: ExcludeSemantics(child: CassetteLoader(caption: caption)),
         ),
       ),
     );
@@ -125,32 +124,21 @@ class _Loading extends StatelessWidget {
 }
 
 class _Message extends StatelessWidget {
-  const _Message({required this.icon, required this.text, required this.actions, required this.compact});
+  const _Message({required this.text, required this.actions, required this.compact});
 
-  final IconData icon;
   final String text;
   final List<Widget> actions;
   final bool compact;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final content = Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: compact ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ExcludeSemantics(child: Icon(icon, size: 40)),
-            const SizedBox(width: 16),
-            Flexible(child: Semantics(liveRegion: true, child: Text(text, style: theme.textTheme.bodyLarge))),
-          ],
-        ),
-        if (actions.isNotEmpty) ...[
-          const SizedBox(height: 32),
-          Wrap(spacing: 24, runSpacing: 24, children: actions),
-        ],
+        Semantics(liveRegion: true, child: Text(text, style: Theme.of(context).textTheme.bodyLarge)),
+        const SizedBox(height: 32),
+        Wrap(spacing: 24, runSpacing: 24, children: actions),
       ],
     );
     if (compact) return Padding(padding: const EdgeInsets.symmetric(vertical: 16), child: content);

@@ -13,7 +13,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get appTitle => 'CopyCast';
 
   @override
-  String get homeTitle => 'Bibliothèque';
+  String get homeTitle => 'CopyCast Vidéo Club';
 
   @override
   String get sectionMovies => 'Films';
@@ -55,7 +55,29 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get emptySection => 'Rien ici pour l’instant.';
+  String get emptySection => 'Rien sur cette étagère pour l’instant.';
+
+  @override
+  String get emptyTape => 'Vide';
+
+  @override
+  String get errorUnreachableTitle => 'Le service CopyCast ne répond pas.';
+
+  @override
+  String get errorUnreachableHint =>
+      'Vérifiez qu’il tourne sur cet ordinateur.';
+
+  @override
+  String get resumeShelf => 'À reprendre';
+
+  @override
+  String get resumeShelfEmpty => 'Rien à reprendre pour l’instant.';
+
+  @override
+  String get recentShelf => 'Nouveautés';
+
+  @override
+  String get recentShelfEmpty => 'Pas encore de nouveautés.';
 
   @override
   String get emptyLibrary => 'La bibliothèque est vide.';
@@ -73,4 +95,46 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get playerComingSoon => 'Le lecteur arrive bientôt.';
+
+  @override
+  String get soonTape => 'Bientôt';
+
+  @override
+  String get rewinding => 'Rembobinage…';
+
+  @override
+  String get noSignal => 'Pas de signal';
+
+  @override
+  String movieCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count films',
+      one: '$count film',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String episodeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count épisodes',
+      one: '$count épisode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trackCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count morceaux',
+      one: '$count morceau',
+    );
+    return '$_temp0';
+  }
 }

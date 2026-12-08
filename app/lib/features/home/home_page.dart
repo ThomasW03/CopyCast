@@ -1,76 +1,115 @@
+import 'package:copycast_app/api/errors.dart';
 import 'package:copycast_app/api/models/media_item.dart';
 import 'package:copycast_app/daemon_scope.dart';
 import 'package:copycast_app/features/home/home_section.dart';
-import 'package:copycast_app/features/home/section_tile.dart';
-import 'package:copycast_app/features/library/media_card.dart';
+import 'package:copycast_app/features/home/home_shelf_message.dart';
+import 'package:copycast_app/features/home/media_shelf.dart';
+import 'package:copycast_app/features/home/section_tab.dart';
 import 'package:copycast_app/features/library/media_detail_page.dart';
 import 'package:copycast_app/features/library/media_grid_page.dart';
 import 'package:copycast_app/features/section/section_page.dart';
 import 'package:copycast_app/focus/tv_focusable.dart';
 import 'package:copycast_app/l10n/app_localizations.dart';
 import 'package:copycast_app/widgets/load_view.dart';
+import 'package:copycast_app/widgets/tv_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// How many items the home row shows.
 const homeRowLength = 12;
 
-/// First screen: one tile per section, then a row of items of the library.
-/// The first tile has the focus.
+/// First screen: the name of the video club, one label per section, then the
+/// shelves. The first label has the focus.
 ///
-/// The row will show the media to resume (#36) and the recent ones once the
-/// daemon gives them; until then it shows the first items of the library.
-class HomePage extends StatelessWidget {
+/// The shelves of the media to resume (#36) and of the recent ones stay empty
+/// until the daemon gives them. A last shelf shows the first items of the
+/// library. An empty or unreachable library replaces them all with a message.
+class HomePage extends StatefulWidget {
   const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  /// The last section that had the focus. Its label stays red while the focus
+  /// is on the shelf.
+  var _current = HomeSection.values.first;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(strings.homeTitle)),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(48),
+        padding: const EdgeInsets.fromLTRB(48, 24, 48, 48),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Semantics(header: true, child: Text(strings.homeTitle, style: theme.textTheme.headlineMedium)),
+            const SizedBox(height: 16),
             Wrap(
-              spacing: 32,
-              runSpacing: 32,
+              spacing: 20,
+              runSpacing: 20,
               children: [
                 for (final section in HomeSection.values)
-                  TvFocusable(
-                    label: section.label(strings),
-                    autofocus: section == HomeSection.values.first,
-                    onActivate: () => _open(context, section),
-                    child: SectionTile(icon: section.icon, label: section.label(strings)),
+                  Focus(
+                    canRequestFocus: false,
+                    skipTraversal: true,
+                    onFocusChange: (focused) {
+                      if (focused) setState(() => _current = section);
+                    },
+                    child: TvFocusable(
+                      label: section.label(strings),
+                      autofocus: section == HomeSection.values.first,
+                      onActivate: () => _open(context, section),
+                      child: SectionTab(label: section.label(strings), current: section == _current),
+                    ),
                   ),
               ],
             ),
-            const SizedBox(height: 48),
-            Semantics(header: true, child: Text(strings.inYourLibrary, style: theme.textTheme.titleLarge)),
-            const SizedBox(height: 16),
+            const SizedBox(height: 32),
             LoadView<List<MediaItem>>(
               compact: true,
               load: () => DaemonScope.of(context).listLibraryItems(),
               isEmpty: (items) => items.isEmpty,
-              emptyMessage: strings.emptyLibrary,
-              builder: (context, items) => SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                clipBehavior: Clip.none,
-                child: Row(
-                  children: [
-                    for (final item in items.take(homeRowLength))
-                      Padding(
-                        padding: const EdgeInsets.only(right: 24),
-                        child: MediaCard(item: item, onActivate: () => openMediaDetail(context, item)),
-                      ),
-                  ],
-                ),
+              emptyBuilder: (context) => HomeShelfMessage(title: strings.emptyLibrary, leaningTape: strings.emptyTape),
+              errorBuilder: (context, error, retry) {
+                final unreachable = error is ConnectionException;
+                return HomeShelfMessage(
+                  title: unreachable ? strings.errorUnreachableTitle : describeLoadError(error, strings),
+                  hint: unreachable ? strings.errorUnreachableHint : null,
+                  action: TvButton(label: strings.retry, onActivate: retry),
+                );
+              },
+              builder: (context, items) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _heading(context, strings.resumeShelf),
+                  EmptyShelf(message: strings.resumeShelfEmpty),
+                  const SizedBox(height: 40),
+                  _heading(context, strings.recentShelf),
+                  EmptyShelf(message: strings.recentShelfEmpty),
+                  const SizedBox(height: 40),
+                  _heading(context, strings.inYourLibrary),
+                  const SizedBox(height: 16),
+                  MediaShelf(
+                    items: items.take(homeRowLength).toList(),
+                    onActivate: (item) => openMediaDetail(context, item),
+                  ),
+                ],
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _heading(BuildContext context, String text) {
+    final theme = Theme.of(context);
+    return Semantics(
+      header: true,
+      child: Text(text, style: theme.textTheme.titleLarge!.copyWith(color: theme.colorScheme.onSurfaceVariant)),
     );
   }
 

@@ -13,7 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitle => 'CopyCast';
 
   @override
-  String get homeTitle => 'Library';
+  String get homeTitle => 'CopyCast Video Club';
 
   @override
   String get sectionMovies => 'Movies';
@@ -55,7 +55,29 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get emptySection => 'Nothing here yet.';
+  String get emptySection => 'Nothing on this shelf yet.';
+
+  @override
+  String get emptyTape => 'Empty';
+
+  @override
+  String get errorUnreachableTitle => 'The CopyCast service does not answer.';
+
+  @override
+  String get errorUnreachableHint =>
+      'Check that it is running on this computer.';
+
+  @override
+  String get resumeShelf => 'Continue watching';
+
+  @override
+  String get resumeShelfEmpty => 'Nothing to resume yet.';
+
+  @override
+  String get recentShelf => 'New arrivals';
+
+  @override
+  String get recentShelfEmpty => 'No new arrivals yet.';
 
   @override
   String get emptyLibrary => 'The library is empty.';
@@ -73,4 +95,46 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get playerComingSoon => 'The player is coming soon.';
+
+  @override
+  String get soonTape => 'Soon';
+
+  @override
+  String get rewinding => 'Rewinding…';
+
+  @override
+  String get noSignal => 'No signal';
+
+  @override
+  String movieCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count movies',
+      one: '$count movie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String episodeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count episodes',
+      one: '$count episode',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trackCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks',
+      one: '$count track',
+    );
+    return '$_temp0';
+  }
 }

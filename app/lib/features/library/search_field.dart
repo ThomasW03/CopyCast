@@ -1,3 +1,4 @@
+import 'package:copycast_app/focus/tv_focusable.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,17 +24,26 @@ class SearchField extends StatelessWidget {
         FocusScope.of(context).focusInDirection(TraversalDirection.down);
         return KeyEventResult.handled;
       },
-      child: TextField(
-        controller: controller,
-        onChanged: onChanged,
-        style: theme.textTheme.bodyLarge,
-        decoration: InputDecoration(
-          labelText: label,
-          prefixIcon: const Icon(Icons.search, size: 32),
-          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: theme.focusColor, width: 4),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 640),
+        child: TextField(
+          controller: controller,
+          onChanged: onChanged,
+          style: theme.textTheme.bodyLarge,
+          decoration: InputDecoration(
+            hintText: label,
+            hintStyle: theme.textTheme.bodyLarge!.copyWith(color: theme.colorScheme.onSurfaceVariant),
+            filled: true,
+            fillColor: theme.colorScheme.surface,
+            prefixIcon: const Icon(Icons.search, size: 32),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: theme.colorScheme.outline, width: 2),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(8),
+              borderSide: BorderSide(color: theme.focusColor, width: TvFocusable.borderWidth),
+            ),
           ),
         ),
       ),

@@ -5,10 +5,13 @@ import 'package:material_ui/material_ui.dart';
 /// The poster of an item, or an icon of its kind when it has none or the
 /// image cannot be loaded. Screen readers skip it: the card says the title.
 class MediaPoster extends StatelessWidget {
-  const MediaPoster({super.key, required this.item, required this.width});
+  const MediaPoster({super.key, required this.item, required this.width, this.edge});
 
   final MediaItem item;
   final double width;
+
+  /// Colour of a stripe along the left side, or null for none.
+  final Color? edge;
 
   /// Posters are 2:3, as movie posters are.
   double get height => width * 3 / 2;
@@ -18,13 +21,21 @@ class MediaPoster extends StatelessWidget {
     final url = item.posterUrl;
     return ExcludeSemantics(
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(8),
         child: SizedBox(
           width: width,
           height: height,
-          child: url == null
-              ? _placeholder(context)
-              : Image.network(url, fit: BoxFit.cover, errorBuilder: (context, _, _) => _placeholder(context)),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (url == null)
+                _placeholder(context)
+              else
+                Image.network(url, fit: BoxFit.cover, errorBuilder: (context, _, _) => _placeholder(context)),
+              if (edge != null)
+                Positioned(top: 0, bottom: 0, left: 0, width: width / 24, child: ColoredBox(color: edge!)),
+            ],
+          ),
         ),
       ),
     );

@@ -4,7 +4,7 @@
   "@appTitle": {
     "description": "Name of the application, shown in the window title."
   },
-  "homeTitle": "Library",
+  "homeTitle": "CopyCast Video Club",
   "@homeTitle": {
     "description": "Title of the home screen."
   },
@@ -61,9 +61,37 @@
       }
     }
   },
-  "emptySection": "Nothing here yet.",
+  "emptySection": "Nothing on this shelf yet.",
   "@emptySection": {
     "description": "Shown on a section with no media."
+  },
+  "emptyTape": "Empty",
+  "@emptyTape": {
+    "description": "Word on the cassette drawn when the library is empty."
+  },
+  "errorUnreachableTitle": "The CopyCast service does not answer.",
+  "@errorUnreachableTitle": {
+    "description": "Title on the home screen when the daemon cannot be reached."
+  },
+  "errorUnreachableHint": "Check that it is running on this computer.",
+  "@errorUnreachableHint": {
+    "description": "Explanation under errorUnreachableTitle."
+  },
+  "resumeShelf": "Continue watching",
+  "@resumeShelf": {
+    "description": "Heading of the shelf of media to resume."
+  },
+  "resumeShelfEmpty": "Nothing to resume yet.",
+  "@resumeShelfEmpty": {
+    "description": "Shown on the empty shelf of media to resume."
+  },
+  "recentShelf": "New arrivals",
+  "@recentShelf": {
+    "description": "Heading of the shelf of recently added media."
+  },
+  "recentShelfEmpty": "No new arrivals yet.",
+  "@recentShelfEmpty": {
+    "description": "Shown on the empty shelf of recently added media."
   },
   "emptyLibrary": "The library is empty.",
   "@emptyLibrary": {
@@ -89,5 +117,44 @@
   "playerComingSoon": "The player is coming soon.",
   "@playerComingSoon": {
     "description": "Shown when Play is pressed before the player exists."
+  },
+  "soonTape": "Soon",
+  "@soonTape": {
+    "description": "Word on the cassette drawn on an empty section."
+  },
+  "rewinding": "Rewinding…",
+  "@rewinding": {
+    "description": "Shown under the cassette while data loads."
+  },
+  "noSignal": "No signal",
+  "@noSignal": {
+    "description": "Title of the screen shown when the daemon cannot be reached."
+  },
+  "movieCount": "{count, plural, one{{count} movie} other{{count} movies}}",
+  "@movieCount": {
+    "description": "Number of movies in a grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "episodeCount": "{count, plural, one{{count} episode} other{{count} episodes}}",
+  "@episodeCount": {
+    "description": "Number of series or podcast episodes in a grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trackCount": "{count, plural, one{{count} track} other{{count} tracks}}",
+  "@trackCount": {
+    "description": "Number of music tracks in a grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

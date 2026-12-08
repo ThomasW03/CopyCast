@@ -4,10 +4,11 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Every screen builds its buttons, tiles and cards with this widget, so the
 /// focus looks and behaves the same everywhere:
-/// - a thick border and a small zoom show the focus, whatever the input mode
+/// - a thick border, a shadow and a small zoom show the focus, whatever the input mode
 ///   (Flutter hides the focus after a mouse click; a television must not);
 /// - Enter, Select, the gamepad A button, a click or a tap call [onActivate];
 /// - the focused widget scrolls into view;
+/// - [isFocused] tells the child, so it can change its own colours;
 /// - screen readers announce [label] as a button.
 class TvFocusable extends StatefulWidget {
   const TvFocusable({
@@ -32,7 +33,12 @@ class TvFocusable extends StatefulWidget {
   final FocusNode? focusNode;
 
   /// Thickness of the focus border.
-  static const borderWidth = 4.0;
+  static const borderWidth = 6.0;
+
+  /// Whether the [TvFocusable] around [context] has the focus.
+  static bool isFocused(BuildContext context) {
+    return context.dependOnInheritedWidgetOfExactType<_Focused>()?.focused ?? false;
+  }
 
   @override
   State<TvFocusable> createState() => _TvFocusableState();
@@ -92,14 +98,32 @@ class _TvFocusableState extends State<TvFocusable> {
                   color: _focused ? theme.focusColor : Colors.transparent,
                   width: TvFocusable.borderWidth,
                 ),
+                // Outside only: a card with a transparent background must not darken.
+                boxShadow: [
+                  if (_focused)
+                    const BoxShadow(
+                      color: Color(0x8C000000),
+                      blurRadius: 36,
+                      blurStyle: BlurStyle.outer,
+                    ),
+                ],
               ),
-              child: widget.child,
+              child: _Focused(focused: _focused, child: widget.child),
             ),
           ),
         ),
       ),
     );
   }
+}
+
+class _Focused extends InheritedWidget {
+  const _Focused({required this.focused, required super.child});
+
+  final bool focused;
+
+  @override
+  bool updateShouldNotify(_Focused old) => old.focused != focused;
 }
 
 /// No animation when the system asks to reduce motion.

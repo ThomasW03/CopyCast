@@ -107,7 +107,7 @@ abstract class AppLocalizations {
   /// Title of the home screen.
   ///
   /// In en, this message translates to:
-  /// **'Library'**
+  /// **'CopyCast Video Club'**
   String get homeTitle;
 
   /// Home section that lists the movies.
@@ -185,8 +185,50 @@ abstract class AppLocalizations {
   /// Shown on a section with no media.
   ///
   /// In en, this message translates to:
-  /// **'Nothing here yet.'**
+  /// **'Nothing on this shelf yet.'**
   String get emptySection;
+
+  /// Word on the cassette drawn when the library is empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Empty'**
+  String get emptyTape;
+
+  /// Title on the home screen when the daemon cannot be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'The CopyCast service does not answer.'**
+  String get errorUnreachableTitle;
+
+  /// Explanation under errorUnreachableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Check that it is running on this computer.'**
+  String get errorUnreachableHint;
+
+  /// Heading of the shelf of media to resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue watching'**
+  String get resumeShelf;
+
+  /// Shown on the empty shelf of media to resume.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to resume yet.'**
+  String get resumeShelfEmpty;
+
+  /// Heading of the shelf of recently added media.
+  ///
+  /// In en, this message translates to:
+  /// **'New arrivals'**
+  String get recentShelf;
+
+  /// Shown on the empty shelf of recently added media.
+  ///
+  /// In en, this message translates to:
+  /// **'No new arrivals yet.'**
+  String get recentShelfEmpty;
 
   /// Shown on the home screen when the library has no media.
   ///
@@ -217,6 +259,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The player is coming soon.'**
   String get playerComingSoon;
+
+  /// Word on the cassette drawn on an empty section.
+  ///
+  /// In en, this message translates to:
+  /// **'Soon'**
+  String get soonTape;
+
+  /// Shown under the cassette while data loads.
+  ///
+  /// In en, this message translates to:
+  /// **'Rewinding…'**
+  String get rewinding;
+
+  /// Title of the screen shown when the daemon cannot be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'No signal'**
+  String get noSignal;
+
+  /// Number of movies in a grid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} movie} other{{count} movies}}'**
+  String movieCount(int count);
+
+  /// Number of series or podcast episodes in a grid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} episode} other{{count} episodes}}'**
+  String episodeCount(int count);
+
+  /// Number of music tracks in a grid.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} track} other{{count} tracks}}'**
+  String trackCount(int count);
 }
 
 class _AppLocalizationsDelegate
