@@ -1,6 +1,8 @@
+import 'dart:math' as math;
+
 import 'package:copycast_app/api/models/media_item.dart';
+import 'package:copycast_app/features/library/media_cover.dart';
 import 'package:copycast_app/features/library/media_format.dart';
-import 'package:copycast_app/features/library/media_poster.dart';
 import 'package:copycast_app/focus/tv_focusable.dart';
 import 'package:copycast_app/theme/tv_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,15 +17,18 @@ class MediaShelf extends StatelessWidget {
 
   static const coverWidth = 260.0;
 
-  /// Height of a cover with its focus border: where the plank starts.
-  static const _plankTop = coverWidth * 3 / 2 + 2 * TvFocusable.borderWidth;
+  /// Height of the tallest cover with its focus border: where the plank starts.
+  double get _plankTop {
+    final tallest = items.map((item) => MediaCover.heightFor(item.kind, coverWidth)).fold(0.0, math.max);
+    return tallest + 2 * TvFocusable.borderWidth;
+  }
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        const Positioned(top: _plankTop, left: 0, right: 0, child: ShelfPlank()),
+        Positioned(top: _plankTop, left: 0, right: 0, child: const ShelfPlank()),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           clipBehavior: Clip.none,
@@ -33,7 +38,7 @@ class MediaShelf extends StatelessWidget {
               for (final item in items)
                 Padding(
                   padding: const EdgeInsets.only(right: 24),
-                  child: _ShelfItem(item: item, onActivate: () => onActivate(item)),
+                  child: _ShelfItem(item: item, height: _plankTop, onActivate: () => onActivate(item)),
                 ),
             ],
           ),
@@ -44,9 +49,10 @@ class MediaShelf extends StatelessWidget {
 }
 
 class _ShelfItem extends StatelessWidget {
-  const _ShelfItem({required this.item, required this.onActivate});
+  const _ShelfItem({required this.item, required this.height, required this.onActivate});
 
   final MediaItem item;
+  final double height;
   final VoidCallback onActivate;
 
   @override
@@ -54,10 +60,18 @@ class _ShelfItem extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        TvFocusable(
-          label: mediaLabel(item),
-          onActivate: onActivate,
-          child: MediaPoster(item: item, width: MediaShelf.coverWidth),
+        // Every shape stands on the plank, whatever its height.
+        SizedBox(
+          height: height,
+          child: Align(
+            alignment: Alignment.bottomLeft,
+            widthFactor: 1,
+            child: TvFocusable(
+              label: mediaLabel(item),
+              onActivate: onActivate,
+              child: MediaCover(item: item, width: MediaCover.widthFor(item.kind, MediaShelf.coverWidth)),
+            ),
+          ),
         ),
         const SizedBox(height: ShelfPlank.height + 16),
         // The focusable cover already says the title to screen readers.
@@ -65,7 +79,7 @@ class _ShelfItem extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.only(left: TvFocusable.borderWidth),
             child: SizedBox(
-              width: MediaShelf.coverWidth,
+              width: MediaCover.outerWidthFor(item.kind, MediaShelf.coverWidth),
               child: Text(
                 item.title,
                 style: Theme.of(context).textTheme.titleLarge,

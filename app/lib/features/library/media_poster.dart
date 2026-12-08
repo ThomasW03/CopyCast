@@ -5,16 +5,18 @@ import 'package:material_ui/material_ui.dart';
 /// The poster of an item, or an icon of its kind when it has none or the
 /// image cannot be loaded. Screen readers skip it: the card says the title.
 class MediaPoster extends StatelessWidget {
-  const MediaPoster({super.key, required this.item, required this.width, this.edge});
+  const MediaPoster({super.key, required this.item, required this.width, this.aspectRatio = 2 / 3, this.edge});
 
   final MediaItem item;
   final double width;
 
+  /// Width over height: 2:3 for a movie poster, 1 for a record sleeve.
+  final double aspectRatio;
+
   /// Colour of a stripe along the left side, or null for none.
   final Color? edge;
 
-  /// Posters are 2:3, as movie posters are.
-  double get height => width * 3 / 2;
+  double get height => width / aspectRatio;
 
   @override
   Widget build(BuildContext context) {

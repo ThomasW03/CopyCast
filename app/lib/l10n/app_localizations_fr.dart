@@ -37,6 +37,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get back => 'Retour';
 
   @override
+  String get home => 'Accueil';
+
+  @override
   String get inYourLibrary => 'Dans votre bibliothèque';
 
   @override

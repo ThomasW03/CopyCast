@@ -37,6 +37,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get back => 'Back';
 
   @override
+  String get home => 'Home';
+
+  @override
   String get inYourLibrary => 'In your library';
 
   @override

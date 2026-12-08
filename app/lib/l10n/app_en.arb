@@ -36,6 +36,10 @@
   "@back": {
     "description": "Button that returns to the previous screen."
   },
+  "home": "Home",
+  "@home": {
+    "description": "Button that returns to the home screen."
+  },
   "inYourLibrary": "In your library",
   "@inYourLibrary": {
     "description": "Heading of the row of media on the home screen."

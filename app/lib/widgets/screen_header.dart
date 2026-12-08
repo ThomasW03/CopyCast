@@ -4,9 +4,12 @@ import 'package:material_ui/material_ui.dart';
 /// The top of a screen: its title, an optional count, an optional widget on
 /// the right, then the red rule of the video club.
 class ScreenHeader extends StatelessWidget {
-  const ScreenHeader({super.key, required this.title, this.count, this.trailing, this.rule = true});
+  const ScreenHeader({super.key, required this.title, this.leading, this.count, this.trailing, this.rule = true});
 
   final String title;
+
+  /// Shown before the title, for the way back.
+  final Widget? leading;
   final String? count;
   final Widget? trailing;
   final bool rule;
@@ -21,6 +24,7 @@ class ScreenHeader extends StatelessWidget {
         children: [
           Row(
             children: [
+              if (leading != null) ...[leading!, const SizedBox(width: 40)],
               Expanded(
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,

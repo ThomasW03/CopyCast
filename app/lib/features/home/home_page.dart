@@ -14,15 +14,16 @@ import 'package:copycast_app/widgets/load_view.dart';
 import 'package:copycast_app/widgets/tv_button.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// How many items the home row shows.
+/// How many items each home row shows.
 const homeRowLength = 12;
 
 /// First screen: the name of the video club, one label per section, then the
 /// shelves. The first label has the focus.
 ///
 /// The shelves of the media to resume (#36) and of the recent ones stay empty
-/// until the daemon gives them. A last shelf shows the first items of the
-/// library. An empty or unreachable library replaces them all with a message.
+/// until the daemon gives them. Then the library has one shelf per kind of
+/// media it holds, with the first items of that kind. An empty or unreachable
+/// library replaces them all with a message.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -91,11 +92,7 @@ class _HomePageState extends State<HomePage> {
                   EmptyShelf(message: strings.recentShelfEmpty),
                   const SizedBox(height: 40),
                   _heading(context, strings.inYourLibrary),
-                  const SizedBox(height: 16),
-                  MediaShelf(
-                    items: items.take(homeRowLength).toList(),
-                    onActivate: (item) => openMediaDetail(context, item),
-                  ),
+                  ..._libraryShelves(context, strings, items),
                 ],
               ),
             ),
@@ -103,6 +100,22 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
+  }
+
+  /// One shelf per kind, in the order of the sections.
+  List<Widget> _libraryShelves(BuildContext context, AppLocalizations strings, List<MediaItem> items) {
+    final widgets = <Widget>[];
+    for (final section in HomeSection.values) {
+      final found = items.where((item) => item.kind == section.kind).take(homeRowLength).toList();
+      if (found.isEmpty) continue;
+      widgets.addAll([
+        const SizedBox(height: 24),
+        Semantics(header: true, child: Text(section.label(strings), style: Theme.of(context).textTheme.titleLarge)),
+        const SizedBox(height: 16),
+        MediaShelf(items: found, onActivate: (item) => openMediaDetail(context, item)),
+      ]);
+    }
+    return widgets;
   }
 
   Widget _heading(BuildContext context, String text) {

@@ -4,11 +4,12 @@ import 'package:copycast_app/api/models/media_item.dart';
 import 'package:copycast_app/api/models/media_kind.dart';
 import 'package:copycast_app/daemon_scope.dart';
 import 'package:copycast_app/features/home/media_shelf.dart';
+import 'package:copycast_app/features/library/media_cover.dart';
 import 'package:copycast_app/features/library/media_format.dart';
-import 'package:copycast_app/features/library/media_poster.dart';
 import 'package:copycast_app/l10n/app_localizations.dart';
 import 'package:copycast_app/theme/tv_theme.dart';
 import 'package:copycast_app/widgets/load_view.dart';
+import 'package:copycast_app/widgets/navigation_buttons.dart';
 import 'package:copycast_app/widgets/tv_button.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -51,8 +52,9 @@ class _Detail extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         // The cover and the plank keep their place on any screen height.
+        // The navigation buttons stay above the cover.
+        final coverTop = math.max(128.0, constraints.maxHeight * 0.13);
         final coverHeight = math.min(690.0, constraints.maxHeight * 0.64);
-        final coverTop = constraints.maxHeight * 0.13;
         final plankTop = coverTop + coverHeight;
         return Stack(
           children: [
@@ -73,7 +75,14 @@ class _Detail extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (item.kind == MediaKind.movie) _Spine(title: item.title, height: coverHeight),
-                    MediaPoster(item: item, width: coverHeight * 2 / 3),
+                    SizedBox(
+                      height: coverHeight,
+                      child: Align(
+                        alignment: Alignment.bottomLeft,
+                        widthFactor: 1,
+                        child: MediaCover(item: item, width: _coverWidth(coverHeight), pulledOut: 0.37),
+                      ),
+                    ),
                     const SizedBox(width: 90),
                     Expanded(
                       child: SizedBox(
@@ -108,10 +117,25 @@ class _Detail extends StatelessWidget {
                 ),
               ),
             ),
+            const Positioned(
+              top: 24,
+              left: 60,
+              child: Row(children: [BackTvButton(), SizedBox(width: 24), HomeTvButton()]),
+            ),
           ],
         );
       },
     );
+  }
+
+  /// Each shape fills the height above the plank in its own way.
+  double _coverWidth(double height) {
+    return switch (item.kind) {
+      MediaKind.movie => height * 2 / 3,
+      MediaKind.episode => height * 0.62,
+      MediaKind.track => height * 0.7,
+      MediaKind.podcastEpisode => height,
+    };
   }
 
   /// The player comes with issue #35.

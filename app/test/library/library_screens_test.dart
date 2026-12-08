@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:copycast_app/app.dart';
 import 'package:copycast_app/features/home/home_page.dart';
+import 'package:copycast_app/features/home/media_shelf.dart';
+import 'package:copycast_app/features/library/covers/podcast_cassette.dart';
+import 'package:copycast_app/features/library/covers/series_stack.dart';
+import 'package:copycast_app/features/library/covers/vinyl_sleeve.dart';
 import 'package:copycast_app/features/library/media_detail_page.dart';
 import 'package:copycast_app/features/library/media_grid_page.dart';
 import 'package:copycast_app/theme/tv_theme.dart';
@@ -138,16 +142,88 @@ void main() {
       expect(focusedLabel(), 'Big Buck Bunny, 2008');
     });
 
-    testWidgets('the up arrow reaches the search box, the down arrow leaves it', (tester) async {
+    testWidgets('the up arrow reaches Home, then the search box, the down arrow leaves it', (tester) async {
       await _openMovies(tester, FakeDaemon());
 
       await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(focusedLabel(), 'Home');
+      await press(tester, LogicalKeyboardKey.arrowRight);
       expect(_searchHasFocus(tester), isTrue);
 
       await press(tester, LogicalKeyboardKey.arrowDown);
       expect(_searchHasFocus(tester), isFalse);
       expect(focusedLabel(), isNotNull);
     });
+  });
+
+  group('navigation buttons', () {
+    testWidgets('Home on the grid returns to the home screen', (tester) async {
+      await _openMovies(tester, FakeDaemon());
+      await press(tester, LogicalKeyboardKey.arrowUp);
+
+      await press(tester, LogicalKeyboardKey.enter);
+
+      expect(find.byType(MediaGridPage), findsNothing);
+      expect(find.byType(HomePage), findsOneWidget);
+    });
+
+    testWidgets('the detail has Back to the grid and Home', (tester) async {
+      await _openMovies(tester, FakeDaemon());
+      await press(tester, LogicalKeyboardKey.enter);
+
+      await tester.tap(find.text('Back'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MediaGridPage), findsOneWidget);
+
+      await press(tester, LogicalKeyboardKey.enter);
+      await press(tester, LogicalKeyboardKey.arrowUp);
+      expect(focusedLabel(), anyOf('Back', 'Home'));
+
+      await tester.tap(find.text('Home'));
+      await tester.pumpAndSettle();
+      expect(find.byType(MediaGridPage), findsNothing);
+      expect(find.byType(MediaDetailPage), findsNothing);
+    });
+  });
+
+  group('library shelves', () {
+    testWidgets('are split by kind, and a kind with nothing has none', (tester) async {
+      Map<String, Object?> item(int id, String kind) =>
+          {'id': id, 'kind': kind, 'title': 'Item $id', 'year': 2024, 'duration_ms': 60000, 'poster_url': null};
+      await _openApp(tester, FakeDaemon(items: [item(1, 'track'), item(2, 'movie'), item(3, 'track')]));
+
+      expect(find.byType(MediaShelf), findsNWidgets(2));
+      // The section label, then the title of its shelf.
+      expect(find.text('Movies'), findsNWidgets(2));
+      expect(find.text('Music'), findsNWidgets(2));
+      expect(find.text('Series'), findsOneWidget);
+      expect(find.text('Podcasts'), findsOneWidget);
+    });
+  });
+
+  group('covers', () {
+    for (final (section, kind, shape) in [
+      (1, 'episode', SeriesStack),
+      (2, 'track', VinylSleeve),
+      (3, 'podcast_episode', PodcastCassette),
+    ]) {
+      testWidgets('a $kind has its own shape, in the grid and on its detail', (tester) async {
+        final item = {'id': 7, 'kind': kind, 'title': 'One', 'year': 2024, 'duration_ms': 60000, 'poster_url': null};
+        await _openApp(tester, FakeDaemon(items: [item]));
+        expect(find.byType(shape), findsOneWidget);
+
+        for (var i = 0; i < section; i++) {
+          await press(tester, LogicalKeyboardKey.arrowRight);
+        }
+        await press(tester, LogicalKeyboardKey.enter);
+        expect(find.byType(MediaGridPage), findsOneWidget);
+        expect(find.byType(shape), findsOneWidget);
+
+        await press(tester, LogicalKeyboardKey.enter);
+        expect(find.byType(MediaDetailPage), findsOneWidget);
+        expect(find.byType(shape), findsOneWidget);
+      });
+    }
   });
 
   group('button', () {
@@ -206,6 +282,7 @@ void main() {
     testWidgets('Backspace in the box deletes a letter, it does not go back', (tester) async {
       await _openMovies(tester, FakeDaemon());
       await press(tester, LogicalKeyboardKey.arrowUp);
+      await press(tester, LogicalKeyboardKey.arrowRight);
       await tester.enterText(find.byType(TextField), 'sin');
       await tester.pumpAndSettle();
 

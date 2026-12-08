@@ -1,7 +1,6 @@
 import 'package:copycast_app/api/models/media_item.dart';
-import 'package:copycast_app/api/models/media_kind.dart';
+import 'package:copycast_app/features/library/media_cover.dart';
 import 'package:copycast_app/features/library/media_format.dart';
-import 'package:copycast_app/features/library/media_poster.dart';
 import 'package:copycast_app/focus/tv_focusable.dart';
 import 'package:copycast_app/theme/tv_theme.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,10 +26,10 @@ class MediaCard extends StatelessWidget {
           label: mediaLabel(item),
           autofocus: autofocus,
           onActivate: onActivate,
-          child: MediaPoster(
+          child: MediaCover(
             item: item,
-            width: width,
-            edge: item.kind == MediaKind.movie ? VideoClubColors.yellow : null,
+            width: MediaCover.widthFor(item.kind, width),
+            edge: VideoClubColors.yellow,
           ),
         ),
         // The focusable cover already says the title to screen readers.
@@ -38,7 +37,7 @@ class MediaCard extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(TvFocusable.borderWidth, 12, TvFocusable.borderWidth, 0),
             child: SizedBox(
-              width: width,
+              width: MediaCover.outerWidthFor(item.kind, width),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

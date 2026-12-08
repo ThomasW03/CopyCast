@@ -8,6 +8,7 @@ import 'package:copycast_app/features/library/search_field.dart';
 import 'package:copycast_app/features/section/empty_section.dart';
 import 'package:copycast_app/l10n/app_localizations.dart';
 import 'package:copycast_app/widgets/load_view.dart';
+import 'package:copycast_app/widgets/navigation_buttons.dart';
 import 'package:copycast_app/widgets/screen_header.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -53,6 +54,7 @@ class _MediaGridPageState extends State<MediaGridPage> {
       children: [
         ScreenHeader(
           title: widget.title,
+          leading: const HomeTvButton(),
           count: found.isEmpty ? null : _count(strings, found.length),
           trailing: SearchField(
             controller: _search,

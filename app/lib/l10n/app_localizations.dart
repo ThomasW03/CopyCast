@@ -152,6 +152,12 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get back;
 
+  /// Button that returns to the home screen.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get home;
+
   /// Heading of the row of media on the home screen.
   ///
   /// In en, this message translates to:
