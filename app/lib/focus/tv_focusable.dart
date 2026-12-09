@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// - Enter, Select, the gamepad A button, a click or a tap call [onActivate];
 /// - the focused widget scrolls into view;
 /// - [isFocused] tells the child, so it can change its own colours;
-/// - screen readers announce [label] as a button.
+/// - screen readers announce [label] as a button, and say when it is [selected].
 class TvFocusable extends StatefulWidget {
   const TvFocusable({
     super.key,
@@ -18,6 +18,9 @@ class TvFocusable extends StatefulWidget {
     required this.child,
     this.autofocus = false,
     this.focusNode,
+    this.selected = false,
+    this.focusScale = 1.05,
+    this.borderRadius = 16,
   });
 
   /// What a screen reader says, for example "Movies".
@@ -31,6 +34,16 @@ class TvFocusable extends StatefulWidget {
   final bool autofocus;
 
   final FocusNode? focusNode;
+
+  /// Whether the widget is the chosen one of its group, for screen readers.
+  final bool selected;
+
+  /// Zoom of the focused widget. A full-width row uses 1: it must not grow
+  /// past the edges of its list.
+  final double focusScale;
+
+  /// Radius of the focus border.
+  final double borderRadius;
 
   /// Thickness of the focus border.
   static const borderWidth = 6.0;
@@ -82,18 +95,20 @@ class _TvFocusableState extends State<TvFocusable> {
       },
       child: Semantics(
         button: true,
+        // Only a group that has a chosen member says so.
+        selected: widget.selected ? true : null,
         label: widget.label,
         excludeSemantics: true,
         onTap: widget.onActivate,
         child: GestureDetector(
           onTap: widget.onActivate,
           child: AnimatedScale(
-            scale: _focused ? 1.05 : 1.0,
+            scale: _focused ? widget.focusScale : 1.0,
             duration: duration,
             child: AnimatedContainer(
               duration: duration,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(widget.borderRadius),
                 border: Border.all(
                   color: _focused ? theme.focusColor : Colors.transparent,
                   width: TvFocusable.borderWidth,
