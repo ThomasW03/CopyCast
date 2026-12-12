@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: CopyCast control API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     HTTP API exposed by the CopyCast daemon on the local network.
     Real-time state is pushed over the WebSocket described in `events.schema.json`.
@@ -84,9 +84,23 @@ paths:
           in: query
           required: false
           schema: { $ref: "#/components/schemas/MediaKind" }
+        - name: resume
+          in: query
+          required: false
+          description: Only items with a saved resume position.
+          schema: { type: boolean }
+        - name: sort
+          in: query
+          required: false
+          description: "`title` (default), or `added` for the newest first."
+          schema: { type: string, enum: [title, added] }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100 }
       responses:
         "200":
-          description: Media items, optionally filtered by kind.
+          description: Media items, filtered and ordered as requested.
           content:
             application/json:
               schema:
@@ -106,6 +120,66 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/MediaItem" }
         "404":
+          $ref: "#/components/responses/Error"
+
+  /library/collections:
+    get:
+      summary: List collections
+      description: A series, an album or a podcast. Its items come from `listCollectionItems`.
+      operationId: listCollections
+      parameters:
+        - name: kind
+          in: query
+          required: false
+          schema: { $ref: "#/components/schemas/CollectionKind" }
+      responses:
+        "200":
+          description: Collections, optionally filtered by kind.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/Collection" }
+
+  /library/collections/{collectionId}:
+    get:
+      summary: Get one collection
+      operationId: getCollection
+      parameters:
+        - { $ref: "#/components/parameters/CollectionId" }
+      responses:
+        "200":
+          description: The collection.
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Collection" }
+        "404":
+          $ref: "#/components/responses/Error"
+
+  /library/collections/{collectionId}/items:
+    get:
+      summary: List the items of a collection
+      description: |
+        Series are ordered by season, then by number. Albums and podcasts are ordered by number.
+      operationId: listCollectionItems
+      parameters:
+        - { $ref: "#/components/parameters/CollectionId" }
+        - name: season
+          in: query
+          required: false
+          description: Only this season. Series only.
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: The items of the collection.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/MediaItem" }
+        "404":
+          $ref: "#/components/responses/Error"
+        "422":
           $ref: "#/components/responses/Error"
 
   /playback:
@@ -159,6 +233,11 @@ components:
       in: path
       required: true
       schema: { type: integer, format: int64 }
+    CollectionId:
+      name: collectionId
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
     RequestId:
       name: requestId
       in: path
@@ -201,6 +280,61 @@ components:
         year: { type: integer, nullable: true }
         duration_ms: { type: integer, minimum: 0 }
         poster_url: { type: string, nullable: true }
+        collection_id:
+          type: integer
+          format: int64
+          nullable: true
+          description: The series, album or podcast this item belongs to.
+        season:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: Season number. Series episodes only.
+        number:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: Position in its season, its album or its podcast.
+        artist:
+          type: string
+          nullable: true
+          description: Tracks only.
+        resume_position_ms:
+          type: integer
+          minimum: 0
+          nullable: true
+          description: Where playback stopped. Null when never started or finished.
+        added_at:
+          type: string
+          format: date-time
+          nullable: true
+
+    CollectionKind:
+      type: string
+      enum: [series, album, podcast]
+
+    Collection:
+      type: object
+      required: [id, kind, title, item_count]
+      properties:
+        id: { type: integer, format: int64 }
+        kind: { $ref: "#/components/schemas/CollectionKind" }
+        title: { type: string }
+        subtitle:
+          type: string
+          nullable: true
+          description: Artist of an album, host of a podcast.
+        year: { type: integer, nullable: true }
+        poster_url: { type: string, nullable: true }
+        season_count:
+          type: integer
+          minimum: 1
+          nullable: true
+          description: Series only.
+        item_count:
+          type: integer
+          minimum: 0
+          description: Number of items in the whole collection.
 
     PlaybackStatus:
       type: string

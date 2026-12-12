@@ -1,0 +1,30 @@
+[
+  {
+    "id": 10,
+    "kind": "series",
+    "title": "Les Guetteurs",
+    "subtitle": null,
+    "year": 2024,
+    "poster_url": null,
+    "season_count": 2,
+    "item_count": 16
+  },
+  {
+    "id": 11,
+    "kind": "album",
+    "title": "Lignes de côte",
+    "subtitle": "Mer Basse",
+    "year": 2023,
+    "poster_url": null,
+    "item_count": 2
+  },
+  {
+    "id": 12,
+    "kind": "podcast",
+    "title": "Radios de nuit",
+    "subtitle": "Émission hebdomadaire",
+    "year": 2025,
+    "poster_url": null,
+    "item_count": 2
+  }
+]
