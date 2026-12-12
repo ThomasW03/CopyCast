@@ -2,7 +2,7 @@
 
 use axum::Router;
 
-use crate::routes::{health, library, pairing, playback, queue, ws};
+use crate::routes::{collections, health, library, pairing, playback, queue, ws};
 use crate::state::AppState;
 
 const API_PREFIX: &str = "/api/v1";
@@ -17,6 +17,7 @@ fn api_v1() -> Router<AppState> {
         .merge(ws::routes())
         .merge(pairing::routes())
         .merge(library::routes())
+        .merge(collections::routes())
         .merge(playback::routes())
         .merge(queue::routes())
 }

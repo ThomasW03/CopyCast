@@ -1,5 +1,6 @@
 //! One module per resource of the control API.
 
+pub mod collections;
 pub mod health;
 pub mod library;
 pub mod pairing;
