@@ -140,4 +140,25 @@ class AppLocalizationsFr extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String seasonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count saisons',
+      one: '$count saison',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String seasonTab(int number) {
+    return 'Saison $number';
+  }
+
+  @override
+  String seasonEpisode(int season, int number) {
+    return 'S$season É$number';
+  }
 }

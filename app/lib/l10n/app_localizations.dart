@@ -301,6 +301,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, one{{count} track} other{{count} tracks}}'**
   String trackCount(int count);
+
+  /// Number of seasons of a series, on its card and its screen.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} season} other{{count} seasons}}'**
+  String seasonCount(int count);
+
+  /// Label of the tab that chooses a season of a series.
+  ///
+  /// In en, this message translates to:
+  /// **'Season {number}'**
+  String seasonTab(int number);
+
+  /// Season and position of an episode, shown on its detail screen.
+  ///
+  /// In en, this message translates to:
+  /// **'S{season} E{number}'**
+  String seasonEpisode(int season, int number);
 }
 
 class _AppLocalizationsDelegate

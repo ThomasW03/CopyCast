@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'package:copycast_app/api/daemon_client.dart';
+import 'package:copycast_app/api/models/collection.dart';
 import 'package:copycast_app/api/models/media_item.dart';
 import 'package:copycast_app/api/models/media_kind.dart';
 import 'package:copycast_app/daemon_scope.dart';
@@ -15,9 +17,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Opens the detail screen of [item].
 void openMediaDetail(BuildContext context, MediaItem item) {
-  Navigator.of(context).push(
-    MaterialPageRoute<void>(builder: (_) => MediaDetailPage(itemId: item.id)),
-  );
+  Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => MediaDetailPage(itemId: item.id)));
 }
 
 /// One item standing on a shelf, with its title, year and length, and the
@@ -31,24 +31,47 @@ class MediaDetailPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: LoadView<MediaItem>(
-        load: () => DaemonScope.of(context).getLibraryItem(itemId),
-        builder: (context, item) => _Detail(item: item),
+      body: LoadView<_Loaded>(
+        load: () => _load(DaemonScope.of(context), itemId),
+        builder: (context, loaded) => _Detail(item: loaded.item, collection: loaded.collection),
       ),
     );
   }
+
+  /// The item, then the collection it belongs to, for the line of facts.
+  static Future<_Loaded> _load(DaemonClient client, int itemId) async {
+    final item = await client.getLibraryItem(itemId);
+    final collectionId = item.collectionId;
+    final collection = collectionId == null ? null : await client.getCollection(collectionId);
+    return _Loaded(item: item, collection: collection);
+  }
+}
+
+class _Loaded {
+  const _Loaded({required this.item, required this.collection});
+
+  final MediaItem item;
+  final Collection? collection;
 }
 
 class _Detail extends StatelessWidget {
-  const _Detail({required this.item});
+  const _Detail({required this.item, required this.collection});
 
   final MediaItem item;
+  final Collection? collection;
 
   @override
   Widget build(BuildContext context) {
     final strings = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final facts = [if (item.year != null) '${item.year}', formatDuration(item.duration)].join('  ·  ');
+    final season = item.season;
+    final number = item.number;
+    final facts = [
+      if (collection != null) collection!.title,
+      if (season != null && number != null) strings.seasonEpisode(season, number),
+      if (item.year != null) '${item.year}',
+      formatDuration(item.duration),
+    ].join('  ·  ');
     return LayoutBuilder(
       builder: (context, constraints) {
         // The cover and the plank keep their place on any screen height.

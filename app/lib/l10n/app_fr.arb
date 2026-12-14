@@ -33,5 +33,8 @@
   "noSignal": "Pas de signal",
   "movieCount": "{count, plural, one{{count} film} other{{count} films}}",
   "episodeCount": "{count, plural, one{{count} épisode} other{{count} épisodes}}",
-  "trackCount": "{count, plural, one{{count} morceau} other{{count} morceaux}}"
+  "trackCount": "{count, plural, one{{count} morceau} other{{count} morceaux}}",
+  "seasonCount": "{count, plural, one{{count} saison} other{{count} saisons}}",
+  "seasonTab": "Saison {number}",
+  "seasonEpisode": "S{season} É{number}"
 }

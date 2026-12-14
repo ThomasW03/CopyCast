@@ -5,6 +5,9 @@ use axum::http::header;
 use axum::response::IntoResponse;
 
 pub const LIBRARY_ITEMS: &str = include_str!("../../../../contracts/fixtures/library-items.json");
+pub const COLLECTIONS: &str = include_str!("../../../../contracts/fixtures/collections.json");
+pub const COLLECTION_ITEMS: &str =
+    include_str!("../../../../contracts/fixtures/collection-items.json");
 pub const PLAYBACK_STATE: &str = include_str!("../../../../contracts/fixtures/playback-state.json");
 pub const QUEUE: &str = include_str!("../../../../contracts/fixtures/queue.json");
 pub const PAIRING_REQUEST: &str =
@@ -24,10 +27,13 @@ mod tests {
     fn every_fixture_is_valid_json() {
         let fixtures = [
             LIBRARY_ITEMS,
+            COLLECTIONS,
+            COLLECTION_ITEMS,
             PLAYBACK_STATE,
             QUEUE,
             PAIRING_REQUEST,
             PAIRING_TOKEN,
+            include_str!("../../../../contracts/fixtures/collection.json"),
         ];
 
         for fixture in fixtures {

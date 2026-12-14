@@ -32,3 +32,12 @@ List<Json> asObjectList(Object? value) {
   }
   return value.map(asObject).toList();
 }
+
+/// Reads an optional date-time written as text, such as `2026-12-05T20:00:00Z`.
+DateTime? optionalDateTime(Json json, String name) {
+  final text = optionalField<String>(json, name);
+  if (text == null) return null;
+  final date = DateTime.tryParse(text);
+  if (date == null) throw FormatException('"$name" is not a date-time', json);
+  return date;
+}

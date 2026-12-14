@@ -3,8 +3,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:copycast_app/api/errors.dart';
+import 'package:copycast_app/api/models/collection.dart';
+import 'package:copycast_app/api/models/collection_kind.dart';
 import 'package:copycast_app/api/json_fields.dart';
 import 'package:copycast_app/api/models/health.dart';
+import 'package:copycast_app/api/models/library_sort.dart';
 import 'package:copycast_app/api/models/media_item.dart';
 import 'package:copycast_app/api/models/media_kind.dart';
 import 'package:copycast_app/api/models/pairing.dart';
@@ -36,13 +39,39 @@ class DaemonClient {
 
   Future<Health> health() => _get('/health', (json) => Health.fromJson(asObject(json)));
 
-  Future<List<MediaItem>> listLibraryItems({MediaKind? kind}) {
-    final query = kind == null ? null : {'kind': kind.wireName};
-    return _get('/library/items', _mediaItems, query: query);
+  /// [resume] keeps the items with a saved position; [sort] and [limit] shape the list.
+  Future<List<MediaItem>> listLibraryItems({
+    MediaKind? kind,
+    bool? resume,
+    LibrarySort? sort,
+    int? limit,
+  }) {
+    final query = <String, String>{
+      if (kind != null) 'kind': kind.wireName,
+      if (resume != null) 'resume': '$resume',
+      if (sort != null) 'sort': sort.wireName,
+      if (limit != null) 'limit': '$limit',
+    };
+    return _get('/library/items', _mediaItems, query: query.isEmpty ? null : query);
   }
 
   Future<MediaItem> getLibraryItem(int id) {
     return _get('/library/items/$id', (json) => MediaItem.fromJson(asObject(json)));
+  }
+
+  Future<List<Collection>> listCollections({CollectionKind? kind}) {
+    final query = kind == null ? null : {'kind': kind.wireName};
+    return _get('/library/collections', _collections, query: query);
+  }
+
+  Future<Collection> getCollection(int id) {
+    return _get('/library/collections/$id', (json) => Collection.fromJson(asObject(json)));
+  }
+
+  /// The items of a collection. [season] is for series only.
+  Future<List<MediaItem>> listCollectionItems(int collectionId, {int? season}) {
+    final query = season == null ? null : {'season': '$season'};
+    return _get('/library/collections/$collectionId/items', _mediaItems, query: query);
   }
 
   Future<PlaybackState> getPlayback() {
@@ -76,6 +105,10 @@ class DaemonClient {
 
   List<MediaItem> _mediaItems(Object? json) {
     return asObjectList(json).map(MediaItem.fromJson).toList();
+  }
+
+  List<Collection> _collections(Object? json) {
+    return asObjectList(json).map(Collection.fromJson).toList();
   }
 
   Future<T> _get<T>(String path, T Function(Object? json) parse, {Map<String, String>? query}) async {

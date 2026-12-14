@@ -1,6 +1,9 @@
+import 'package:copycast_app/api/daemon_client.dart';
 import 'package:copycast_app/api/errors.dart';
+import 'package:copycast_app/api/models/library_sort.dart';
 import 'package:copycast_app/api/models/media_item.dart';
 import 'package:copycast_app/daemon_scope.dart';
+import 'package:copycast_app/features/collection/collection_grid_page.dart';
 import 'package:copycast_app/features/home/home_section.dart';
 import 'package:copycast_app/features/home/home_shelf_message.dart';
 import 'package:copycast_app/features/home/media_shelf.dart';
@@ -17,13 +20,27 @@ import 'package:material_ui/material_ui.dart';
 /// How many items each home row shows.
 const homeRowLength = 12;
 
+/// What the home screen shows, read from the daemon in one go.
+class _HomeData {
+  const _HomeData({required this.library, required this.resume, required this.recent});
+
+  /// Every item, for the shelves of each kind.
+  final List<MediaItem> library;
+
+  /// Items with a saved position, to resume.
+  final List<MediaItem> resume;
+
+  /// The newest items first.
+  final List<MediaItem> recent;
+}
+
 /// First screen: the name of the video club, one label per section, then the
 /// shelves. The first label has the focus.
 ///
-/// The shelves of the media to resume (#36) and of the recent ones stay empty
-/// until the daemon gives them. Then the library has one shelf per kind of
-/// media it holds, with the first items of that kind. An empty or unreachable
-/// library replaces them all with a message.
+/// The shelves "Continue watching" and "New arrivals" come from the daemon and
+/// say so when they are empty. Then the library has one shelf per kind of
+/// media it holds. An empty or unreachable library replaces them all with a
+/// message.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -69,10 +86,10 @@ class _HomePageState extends State<HomePage> {
               ],
             ),
             const SizedBox(height: 32),
-            LoadView<List<MediaItem>>(
+            LoadView<_HomeData>(
               compact: true,
-              load: () => DaemonScope.of(context).listLibraryItems(),
-              isEmpty: (items) => items.isEmpty,
+              load: () => _load(DaemonScope.of(context)),
+              isEmpty: (data) => data.library.isEmpty,
               emptyBuilder: (context) => HomeShelfMessage(title: strings.emptyLibrary, leaningTape: strings.emptyTape),
               errorBuilder: (context, error, retry) {
                 final unreachable = error is ConnectionException;
@@ -82,17 +99,17 @@ class _HomePageState extends State<HomePage> {
                   action: TvButton(label: strings.retry, onActivate: retry),
                 );
               },
-              builder: (context, items) => Column(
+              builder: (context, data) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _heading(context, strings.resumeShelf),
-                  EmptyShelf(message: strings.resumeShelfEmpty),
+                  _shelf(context, data.resume, strings.resumeShelfEmpty),
                   const SizedBox(height: 40),
                   _heading(context, strings.recentShelf),
-                  EmptyShelf(message: strings.recentShelfEmpty),
+                  _shelf(context, data.recent, strings.recentShelfEmpty),
                   const SizedBox(height: 40),
                   _heading(context, strings.inYourLibrary),
-                  ..._libraryShelves(context, strings, items),
+                  ..._libraryShelves(context, strings, data.library),
                 ],
               ),
             ),
@@ -100,6 +117,22 @@ class _HomePageState extends State<HomePage> {
         ),
       ),
     );
+  }
+
+  /// The three lists the screen needs, asked at the same time.
+  static Future<_HomeData> _load(DaemonClient client) async {
+    final lists = await Future.wait<List<MediaItem>>([
+      client.listLibraryItems(),
+      client.listLibraryItems(resume: true, limit: homeRowLength),
+      client.listLibraryItems(sort: LibrarySort.added, limit: homeRowLength),
+    ]);
+    return _HomeData(library: lists[0], resume: lists[1], recent: lists[2]);
+  }
+
+  /// A shelf of [items], or its explanation when there is none.
+  Widget _shelf(BuildContext context, List<MediaItem> items, String emptyMessage) {
+    if (items.isEmpty) return EmptyShelf(message: emptyMessage);
+    return MediaShelf(items: items, onActivate: (item) => openMediaDetail(context, item));
   }
 
   /// One shelf per kind, in the order of the sections.
@@ -127,12 +160,17 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _open(BuildContext context, HomeSection section) {
-    final kind = section.kind;
     final label = section.label(AppLocalizations.of(context)!);
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => kind == null ? SectionPage(section: section) : MediaGridPage(kind: kind, title: label),
-      ),
-    );
+    final collectionKind = section.collectionKind;
+    final kind = section.kind;
+    final Widget page;
+    if (collectionKind != null) {
+      page = CollectionGridPage(kind: collectionKind, title: label);
+    } else if (kind != null) {
+      page = MediaGridPage(kind: kind, title: label);
+    } else {
+      page = SectionPage(section: section);
+    }
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
   }
 }

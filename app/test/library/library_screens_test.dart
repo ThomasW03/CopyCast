@@ -14,6 +14,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../api/fixtures.dart';
 import '../focus/focus_helpers.dart';
 import '../support/fake_daemon.dart';
 
@@ -42,18 +43,28 @@ void main() {
       await _openApp(tester, FakeDaemon());
 
       expect(find.text('In your library'), findsOneWidget);
-      expect(find.text('Big Buck Bunny'), findsOneWidget);
-      expect(find.text('Tears of Steel'), findsOneWidget);
+      // The new arrivals shelf shows the same movies first.
+      expect(find.text('Big Buck Bunny'), findsNWidgets(2));
+      expect(find.text('Tears of Steel'), findsNWidgets(2));
       expect(focusedLabel(), 'Movies');
     });
 
-    testWidgets('keeps the resume and new arrivals shelves, empty for now', (tester) async {
+    testWidgets('the resume shelf is empty until an item has a position, new arrivals fill', (tester) async {
       await _openApp(tester, FakeDaemon());
 
       expect(find.text('Continue watching'), findsOneWidget);
       expect(find.text('Nothing to resume yet.'), findsOneWidget);
       expect(find.text('New arrivals'), findsOneWidget);
-      expect(find.text('No new arrivals yet.'), findsOneWidget);
+      expect(find.text('No new arrivals yet.'), findsNothing);
+    });
+
+    testWidgets('an item with a saved position is on the resume shelf', (tester) async {
+      final items = readFixture('library-items') as List<Object?>;
+      (items.first! as Map<String, Object?>)['resume_position_ms'] = 60000;
+      await _openApp(tester, FakeDaemon(items: items));
+
+      expect(find.text('Nothing to resume yet.'), findsNothing);
+      expect(find.byType(MediaShelf), findsNWidgets(3));
     });
 
     testWidgets('the down arrow reaches the items, Enter opens one', (tester) async {
@@ -76,7 +87,9 @@ void main() {
 
     testWidgets('only the current section label is red, also from the shelf', (tester) async {
       Color? fill(String label) {
-        final box = tester.widget<Container>(find.ancestor(of: find.text(label), matching: find.byType(Container)).first);
+        final box = tester.widget<Container>(
+          find.ancestor(of: find.text(label), matching: find.byType(Container)).first,
+        );
         return (box.decoration! as BoxDecoration).color;
       }
 
@@ -188,11 +201,18 @@ void main() {
 
   group('library shelves', () {
     testWidgets('are split by kind, and a kind with nothing has none', (tester) async {
-      Map<String, Object?> item(int id, String kind) =>
-          {'id': id, 'kind': kind, 'title': 'Item $id', 'year': 2024, 'duration_ms': 60000, 'poster_url': null};
+      Map<String, Object?> item(int id, String kind) => {
+        'id': id,
+        'kind': kind,
+        'title': 'Item $id',
+        'year': 2024,
+        'duration_ms': 60000,
+        'poster_url': null,
+      };
       await _openApp(tester, FakeDaemon(items: [item(1, 'track'), item(2, 'movie'), item(3, 'track')]));
 
-      expect(find.byType(MediaShelf), findsNWidgets(2));
+      // The new arrivals shelf, then one shelf per kind.
+      expect(find.byType(MediaShelf), findsNWidgets(3));
       // The section label, then the title of its shelf.
       expect(find.text('Movies'), findsNWidgets(2));
       expect(find.text('Music'), findsNWidgets(2));
@@ -202,34 +222,33 @@ void main() {
   });
 
   group('covers', () {
-    for (final (section, kind, shape) in [
-      (1, 'episode', SeriesStack),
-      (2, 'track', VinylSleeve),
-      (3, 'podcast_episode', PodcastCassette),
-    ]) {
-      testWidgets('a $kind has its own shape, in the grid and on its detail', (tester) async {
+    // A series is drawn from its collection, see collections_screens_test.dart.
+    for (final (kind, shape) in [('track', VinylSleeve), ('podcast_episode', PodcastCassette)]) {
+      testWidgets('a $kind has its own shape, on the shelf and on its detail', (tester) async {
         final item = {'id': 7, 'kind': kind, 'title': 'One', 'year': 2024, 'duration_ms': 60000, 'poster_url': null};
-        await _openApp(tester, FakeDaemon(items: [item]));
-        expect(find.byType(shape), findsOneWidget);
+        await _openApp(tester, FakeDaemon(items: [item], collections: []));
+        expect(find.byType(shape), findsWidgets);
 
-        for (var i = 0; i < section; i++) {
-          await press(tester, LogicalKeyboardKey.arrowRight);
-        }
-        await press(tester, LogicalKeyboardKey.enter);
-        expect(find.byType(MediaGridPage), findsOneWidget);
-        expect(find.byType(shape), findsOneWidget);
-
+        await press(tester, LogicalKeyboardKey.arrowDown);
         await press(tester, LogicalKeyboardKey.enter);
         expect(find.byType(MediaDetailPage), findsOneWidget);
-        expect(find.byType(shape), findsOneWidget);
+        expect(find.byType(shape), findsWidgets);
       });
     }
+
+    testWidgets('a series has its own shape on the shelf', (tester) async {
+      final item = {'id': 7, 'kind': 'episode', 'title': 'One', 'year': 2024, 'duration_ms': 60000, 'poster_url': null};
+      await _openApp(tester, FakeDaemon(items: [item], collections: []));
+      expect(find.byType(SeriesStack), findsWidgets);
+    });
   });
 
   group('button', () {
     testWidgets('is red only while it has the focus', (tester) async {
       Color? fill(String label) {
-        final box = tester.widget<Container>(find.ancestor(of: find.text(label), matching: find.byType(Container)).first);
+        final box = tester.widget<Container>(
+          find.ancestor(of: find.text(label), matching: find.byType(Container)).first,
+        );
         return (box.decoration! as BoxDecoration).color;
       }
 

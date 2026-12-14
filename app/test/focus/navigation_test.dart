@@ -1,4 +1,5 @@
 import 'package:copycast_app/app.dart';
+import 'package:copycast_app/features/collection/collection_grid_page.dart';
 import 'package:copycast_app/features/home/home_page.dart';
 import 'package:copycast_app/features/library/media_grid_page.dart';
 import 'package:copycast_app/features/section/section_page.dart';
@@ -11,12 +12,12 @@ import '../support/fake_daemon.dart';
 import 'focus_helpers.dart';
 
 /// The app in English, on a screen as wide as a television, with the
-/// example library.
-Future<void> _openApp(WidgetTester tester) async {
+/// example library, unless another daemon is given.
+Future<void> _openApp(WidgetTester tester, {FakeDaemon? daemon}) async {
   tester.view.physicalSize = const Size(1920, 1080);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  await tester.pumpWidget(CopyCastApp(locale: const Locale('en'), client: FakeDaemon().client));
+  await tester.pumpWidget(CopyCastApp(locale: const Locale('en'), client: (daemon ?? FakeDaemon()).client));
   await tester.pumpAndSettle();
 }
 
@@ -60,14 +61,25 @@ void main() {
   });
 
   group('section screen', () {
-    testWidgets('Enter opens the focused section; an empty one focuses Back', (tester) async {
+    testWidgets('Enter opens the focused section, its first card has the focus', (tester) async {
       await _openApp(tester);
       await press(tester, LogicalKeyboardKey.arrowRight);
 
       await press(tester, LogicalKeyboardKey.enter);
 
-      expect(find.byType(MediaGridPage), findsOneWidget);
+      expect(find.byType(CollectionGridPage), findsOneWidget);
       expect(find.text('Series'), findsOneWidget);
+      expect(focusedLabel(), 'Les Guetteurs, 2024');
+    });
+
+    testWidgets('an empty section focuses Back', (tester) async {
+      await _openApp(tester, daemon: FakeDaemon(collections: []));
+      await press(tester, LogicalKeyboardKey.arrowRight);
+
+      await press(tester, LogicalKeyboardKey.enter);
+
+      expect(find.byType(CollectionGridPage), findsOneWidget);
+      expect(find.text('Nothing on this shelf yet.'), findsOneWidget);
       expect(focusedLabel(), 'Back');
     });
 
@@ -91,13 +103,13 @@ void main() {
     }
 
     testWidgets('the Back button returns home too', (tester) async {
-      await _openApp(tester);
+      await _openApp(tester, daemon: FakeDaemon(collections: []));
       await press(tester, LogicalKeyboardKey.arrowRight);
       await press(tester, LogicalKeyboardKey.enter);
 
       await press(tester, LogicalKeyboardKey.enter);
 
-      expect(find.byType(MediaGridPage), findsNothing);
+      expect(find.byType(CollectionGridPage), findsNothing);
       expect(focusedLabel(), 'Series');
     });
 

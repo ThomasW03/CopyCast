@@ -160,5 +160,35 @@
         "type": "int"
       }
     }
+  },
+  "seasonCount": "{count, plural, one{{count} season} other{{count} seasons}}",
+  "@seasonCount": {
+    "description": "Number of seasons of a series, on its card and its screen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonTab": "Season {number}",
+  "@seasonTab": {
+    "description": "Label of the tab that chooses a season of a series.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonEpisode": "S{season} E{number}",
+  "@seasonEpisode": {
+    "description": "Season and position of an episode, shown on its detail screen.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }
