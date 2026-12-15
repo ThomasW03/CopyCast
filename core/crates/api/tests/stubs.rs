@@ -1,4 +1,5 @@
-//! The stub routes serve the fixtures of `contracts/fixtures/` until the real logic exists.
+//! The library routes read the database, seeded with the contract fixtures. The other routes
+//! are stubs that serve `contracts/fixtures/` until the real logic exists.
 
 mod common;
 
@@ -8,7 +9,7 @@ use copycast_api::Event;
 use serde_json::json;
 
 #[tokio::test]
-async fn library_items_are_served_from_the_fixture() {
+async fn library_items_are_served_from_the_database() {
     let (status, body) = get_json(test_state().await, "/api/v1/library/items").await;
 
     assert_eq!(status, StatusCode::OK);
@@ -114,7 +115,7 @@ async fn confirming_a_pairing_request_returns_a_token() {
 }
 
 #[tokio::test]
-async fn collections_are_served_from_the_fixture() {
+async fn collections_are_served_from_the_database() {
     let (status, body) = get_json(test_state().await, "/api/v1/library/collections").await;
 
     assert_eq!(status, StatusCode::OK);
@@ -138,7 +139,8 @@ async fn a_single_collection_is_served() {
 
     assert_eq!(status, StatusCode::OK);
     assert_eq!(body["title"], "Les Guetteurs");
-    assert_eq!(body["season_count"], 2);
+    assert_eq!(body["season_count"], 1);
+    assert_eq!(body["item_count"], 2);
 }
 
 #[tokio::test]
@@ -298,4 +300,18 @@ async fn an_unknown_kind_gives_an_empty_list() {
 
     assert_eq!(status, StatusCode::OK);
     assert!(body.as_array().unwrap().is_empty());
+}
+
+#[tokio::test]
+async fn an_empty_library_gives_empty_lists() {
+    let state = test_state().await;
+    sqlx::query("DELETE FROM media_items")
+        .execute(&state.db)
+        .await
+        .unwrap();
+
+    let (status, body) = get_json(state, "/api/v1/library/items").await;
+
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(body, json!([]));
 }

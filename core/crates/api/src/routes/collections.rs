@@ -1,17 +1,43 @@
 //! `GET /library/collections`, `GET /library/collections/{collection_id}` and
-//! `GET /library/collections/{collection_id}/items`. Stub: serves the collections of the
-//! contract fixture, and their items from the library stub.
+//! `GET /library/collections/{collection_id}/items`, read from the library database.
 
-use axum::extract::{Path, Query};
+use axum::extract::{Path, Query, State};
 use axum::response::{IntoResponse, Response};
 use axum::routing::get;
 use axum::{Json, Router};
-use serde::Deserialize;
-use serde_json::Value;
+use serde::{Deserialize, Serialize};
+use sqlx::{FromRow, SqlitePool};
 
-use crate::fixtures;
-use crate::routes::library::{all_items, invalid_parameter, not_found};
+use crate::routes::library::{collection_items, invalid_parameter, library_unreadable, not_found};
 use crate::state::AppState;
+
+/// A series, an album or a podcast, as the contract describes it.
+#[derive(Debug, Serialize, FromRow)]
+struct Collection {
+    id: i64,
+    kind: String,
+    title: String,
+    subtitle: Option<String>,
+    year: Option<i64>,
+    /// Always null for now: no route serves the posters yet.
+    poster_url: Option<String>,
+    /// Series only, counted from the episodes present.
+    season_count: Option<i64>,
+    item_count: i64,
+}
+
+macro_rules! select_collections {
+    ($rest:literal) => {
+        concat!(
+            "SELECT id, kind, title, subtitle, year, NULL AS poster_url, \
+             CASE WHEN kind = 'series' THEN (SELECT NULLIF(COUNT(DISTINCT season), 0) \
+              FROM media_items WHERE collection_id = collections.id) END AS season_count, \
+             (SELECT COUNT(*) FROM media_items WHERE collection_id = collections.id) AS item_count \
+             FROM collections ",
+            $rest
+        )
+    };
+}
 
 pub fn routes() -> Router<AppState> {
     Router::new()
@@ -28,18 +54,28 @@ struct CollectionFilter {
     kind: Option<String>,
 }
 
-async fn list_collections(Query(filter): Query<CollectionFilter>) -> Json<Vec<Value>> {
-    let mut collections = all_collections();
-    if let Some(kind) = filter.kind {
-        collections.retain(|collection| collection["kind"] == kind.as_str());
+async fn list_collections(
+    State(state): State<AppState>,
+    Query(filter): Query<CollectionFilter>,
+) -> Response {
+    let collections = sqlx::query_as::<_, Collection>(select_collections!(
+        "WHERE (?1 IS NULL OR kind = ?1) ORDER BY id"
+    ))
+    .bind(filter.kind)
+    .fetch_all(&state.db)
+    .await;
+
+    match collections {
+        Ok(collections) => Json(collections).into_response(),
+        Err(error) => library_unreadable(&error),
     }
-    Json(collections)
 }
 
-async fn get_collection(Path(collection_id): Path<i64>) -> Response {
-    match find_collection(collection_id) {
-        Some(collection) => Json(collection).into_response(),
-        None => not_found("No such collection"),
+async fn get_collection(State(state): State<AppState>, Path(collection_id): Path<i64>) -> Response {
+    match find_collection(&state.db, collection_id).await {
+        Ok(Some(collection)) => Json(collection).into_response(),
+        Ok(None) => not_found("No such collection"),
+        Err(error) => library_unreadable(&error),
     }
 }
 
@@ -48,39 +84,35 @@ struct ItemFilter {
     season: Option<u32>,
 }
 
-async fn list_items(Path(collection_id): Path<i64>, Query(filter): Query<ItemFilter>) -> Response {
-    let Some(collection) = find_collection(collection_id) else {
-        return not_found("No such collection");
+async fn list_items(
+    State(state): State<AppState>,
+    Path(collection_id): Path<i64>,
+    Query(filter): Query<ItemFilter>,
+) -> Response {
+    let collection = match find_collection(&state.db, collection_id).await {
+        Ok(Some(collection)) => collection,
+        Ok(None) => return not_found("No such collection"),
+        Err(error) => return library_unreadable(&error),
     };
-    if filter.season.is_some() && collection["kind"] != "series" {
+    if filter.season.is_some() && collection.kind != "series" {
         return invalid_parameter("season only applies to a series");
     }
     if filter.season == Some(0) {
         return invalid_parameter("season must be at least 1");
     }
 
-    let mut items: Vec<Value> = all_items()
-        .into_iter()
-        .filter(|item| item["collection_id"] == collection_id)
-        .filter(|item| filter.season.is_none_or(|season| item["season"] == season))
-        .collect();
-    // Series by season, then number; albums and podcasts by number alone (season is 0).
-    items.sort_by_key(|item| {
-        (
-            item["season"].as_u64().unwrap_or(0),
-            item["number"].as_u64().unwrap_or(0),
-        )
-    });
-    Json(items).into_response()
+    match collection_items(&state.db, collection_id, filter.season).await {
+        Ok(items) => Json(items).into_response(),
+        Err(error) => library_unreadable(&error),
+    }
 }
 
-/// The embedded documents are checked by the tests, so none is skipped.
-fn all_collections() -> Vec<Value> {
-    serde_json::from_str(fixtures::COLLECTIONS).unwrap_or_default()
-}
-
-fn find_collection(collection_id: i64) -> Option<Value> {
-    all_collections()
-        .into_iter()
-        .find(|collection| collection["id"] == collection_id)
+async fn find_collection(
+    db: &SqlitePool,
+    collection_id: i64,
+) -> Result<Option<Collection>, sqlx::Error> {
+    sqlx::query_as(select_collections!("WHERE id = ?"))
+        .bind(collection_id)
+        .fetch_optional(db)
+        .await
 }

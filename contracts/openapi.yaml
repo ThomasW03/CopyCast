@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: CopyCast control API
-  version: 0.2.0
+  version: 0.3.0
   description: |
     HTTP API exposed by the CopyCast daemon on the local network.
     Real-time state is pushed over the WebSocket described in `events.schema.json`.
@@ -121,6 +121,52 @@ paths:
               schema: { $ref: "#/components/schemas/MediaItem" }
         "404":
           $ref: "#/components/responses/Error"
+
+  /library/items/{itemId}/stream:
+    get:
+      summary: The media file of an item, read by byte ranges
+      description: |
+        Serves the file as it is stored. Players send a `Range` header to seek;
+        the daemon answers `206` with the requested bytes. Only one range is
+        supported per request.
+      operationId: streamLibraryItem
+      parameters:
+        - { $ref: "#/components/parameters/ItemId" }
+        - name: Range
+          in: header
+          required: false
+          description: A single byte range, such as `bytes=0-1023`, `bytes=1024-` or `bytes=-500`.
+          schema: { type: string, example: "bytes=0-1023" }
+      responses:
+        "200":
+          description: The whole file.
+          headers:
+            Accept-Ranges:
+              schema: { type: string, example: bytes }
+          content:
+            video/*:
+              schema: { type: string, format: binary }
+            audio/*:
+              schema: { type: string, format: binary }
+        "206":
+          description: The requested bytes.
+          headers:
+            Accept-Ranges:
+              schema: { type: string, example: bytes }
+            Content-Range:
+              schema: { type: string, example: "bytes 0-1023/596000000" }
+          content:
+            video/*:
+              schema: { type: string, format: binary }
+            audio/*:
+              schema: { type: string, format: binary }
+        "404":
+          $ref: "#/components/responses/Error"
+        "416":
+          description: The range is not valid for this file.
+          headers:
+            Content-Range:
+              schema: { type: string, example: "bytes */596000000" }
 
   /library/collections:
     get:
