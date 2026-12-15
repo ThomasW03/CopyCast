@@ -8,6 +8,7 @@ import 'package:copycast_app/daemon_scope.dart';
 import 'package:copycast_app/features/home/media_shelf.dart';
 import 'package:copycast_app/features/library/media_cover.dart';
 import 'package:copycast_app/features/library/media_format.dart';
+import 'package:copycast_app/features/player/player_page.dart';
 import 'package:copycast_app/l10n/app_localizations.dart';
 import 'package:copycast_app/theme/tv_theme.dart';
 import 'package:copycast_app/widgets/load_view.dart';
@@ -128,7 +129,7 @@ class _Detail extends StatelessWidget {
                                 child: TvButton(
                                   label: strings.play,
                                   autofocus: true,
-                                  onActivate: () => _play(context, strings),
+                                  onActivate: () => _play(context),
                                 ),
                               ),
                             ],
@@ -161,11 +162,8 @@ class _Detail extends StatelessWidget {
     };
   }
 
-  /// The player comes with issue #35.
-  void _play(BuildContext context, AppLocalizations strings) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(strings.playerComingSoon)));
+  void _play(BuildContext context) {
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => PlayerPage(item: item, client: DaemonScope.of(context))));
   }
 }
 

@@ -325,15 +325,6 @@ void main() {
       expect(focusedLabel(), 'Play');
     });
 
-    testWidgets('Play says the player is coming', (tester) async {
-      await _openMovies(tester, FakeDaemon());
-      await press(tester, LogicalKeyboardKey.enter);
-
-      await press(tester, LogicalKeyboardKey.enter);
-
-      expect(find.text('The player is coming soon.'), findsOneWidget);
-    });
-
     testWidgets('Back returns to the grid, on the same card', (tester) async {
       await _openMovies(tester, FakeDaemon());
       await press(tester, LogicalKeyboardKey.arrowRight);

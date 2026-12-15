@@ -74,6 +74,12 @@ class DaemonClient {
     return _get('/library/collections/$collectionId/items', _mediaItems, query: query);
   }
 
+  /// The file of a media item, read by the player. Send it with [mediaHeaders].
+  Uri streamUri(int itemId) => _uri('/library/items/$itemId/stream');
+
+  /// The headers the player sends with the stream: the bearer token once paired.
+  Map<String, String> get mediaHeaders => {if (token != null) 'Authorization': 'Bearer $token'};
+
   Future<PlaybackState> getPlayback() {
     return _get('/playback', (json) => PlaybackState.fromJson(asObject(json)));
   }

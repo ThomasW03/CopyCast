@@ -97,7 +97,14 @@ class AppLocalizationsFr extends AppLocalizations {
   String get play => 'Lire';
 
   @override
-  String get playerComingSoon => 'Le lecteur arrive bientôt.';
+  String get pause => 'Pause';
+
+  @override
+  String get playerHint =>
+      'OK : lecture ou pause  ·  Gauche et droite : 10 s  ·  Retour : quitter';
+
+  @override
+  String get playerError => 'Le média n\'a pas pu être lu.';
 
   @override
   String get soonTape => 'Bientôt';

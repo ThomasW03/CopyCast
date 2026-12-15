@@ -97,7 +97,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get play => 'Play';
 
   @override
-  String get playerComingSoon => 'The player is coming soon.';
+  String get pause => 'Pause';
+
+  @override
+  String get playerHint =>
+      'OK: play or pause  ·  Left and right: 10 s  ·  Back: leave';
+
+  @override
+  String get playerError => 'The media could not be played.';
 
   @override
   String get soonTape => 'Soon';

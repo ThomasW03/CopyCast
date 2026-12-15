@@ -118,9 +118,17 @@
   "@play": {
     "description": "Button that plays the media."
   },
-  "playerComingSoon": "The player is coming soon.",
-  "@playerComingSoon": {
-    "description": "Shown when Play is pressed before the player exists."
+  "pause": "Pause",
+  "@pause": {
+    "description": "Label shown while the media is playing, to pause it."
+  },
+  "playerHint": "OK: play or pause  ·  Left and right: 10 s  ·  Back: leave",
+  "@playerHint": {
+    "description": "Keys of the remote, shown under the player."
+  },
+  "playerError": "The media could not be played.",
+  "@playerError": {
+    "description": "Shown in the player when the media cannot be opened or played."
   },
   "soonTape": "Soon",
   "@soonTape": {

@@ -260,11 +260,23 @@ abstract class AppLocalizations {
   /// **'Play'**
   String get play;
 
-  /// Shown when Play is pressed before the player exists.
+  /// Label shown while the media is playing, to pause it.
   ///
   /// In en, this message translates to:
-  /// **'The player is coming soon.'**
-  String get playerComingSoon;
+  /// **'Pause'**
+  String get pause;
+
+  /// Keys of the remote, shown under the player.
+  ///
+  /// In en, this message translates to:
+  /// **'OK: play or pause  ·  Left and right: 10 s  ·  Back: leave'**
+  String get playerHint;
+
+  /// Shown in the player when the media cannot be opened or played.
+  ///
+  /// In en, this message translates to:
+  /// **'The media could not be played.'**
+  String get playerError;
 
   /// Word on the cassette drawn on an empty section.
   ///
