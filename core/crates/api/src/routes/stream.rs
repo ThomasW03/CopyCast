@@ -111,8 +111,8 @@ async fn stream_item(
 async fn media_location(state: &AppState, item_id: i64) -> Result<Option<PathBuf>, sqlx::Error> {
     let row: Option<(String, String, String)> = sqlx::query_as(
         "SELECT sources.kind, sources.uri, media_items.path \
-         FROM media_items JOIN sources ON sources.id = media_items.source_id \
-         WHERE media_items.id = ?",
+            FROM media_items JOIN sources ON sources.id = media_items.source_id \
+            WHERE media_items.id = ?",
     )
     .bind(item_id)
     .fetch_optional(&state.db)

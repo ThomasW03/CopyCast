@@ -34,12 +34,12 @@ macro_rules! select_items {
     ($rest:literal) => {
         concat!(
             "SELECT * FROM (SELECT id, kind, title, year, duration_ms, NULL AS poster_url, \
-             collection_id, season, number, artist, \
-             (SELECT position_ms FROM playback_progress \
-              WHERE media_id = media_items.id AND watched = 0 AND position_ms > 0 \
-              ORDER BY updated_at DESC LIMIT 1) AS resume_position_ms, \
-             strftime('%Y-%m-%dT%H:%M:%SZ', added_at) AS added_at \
-             FROM media_items) ",
+            collection_id, season, number, artist, \
+            (SELECT position_ms FROM playback_progress \
+            WHERE media_id = media_items.id AND watched = 0 AND position_ms > 0 \
+            ORDER BY updated_at DESC LIMIT 1) AS resume_position_ms, \
+            strftime('%Y-%m-%dT%H:%M:%SZ', added_at) AS added_at \
+            FROM media_items) ",
             $rest
         )
     };
@@ -75,7 +75,7 @@ async fn list_items(State(state): State<AppState>, Query(filter): Query<ListFilt
     // Items without a date go last when the newest come first. A negative limit means no limit.
     let items = sqlx::query_as::<_, MediaItem>(select_items!(
         "WHERE (?1 IS NULL OR kind = ?1) AND (?2 = 0 OR resume_position_ms IS NOT NULL) \
-         ORDER BY CASE WHEN ?3 THEN added_at END DESC, title, id LIMIT ?4"
+            ORDER BY CASE WHEN ?3 THEN added_at END DESC, title, id LIMIT ?4"
     ))
     .bind(filter.kind)
     .bind(filter.resume == Some(true))

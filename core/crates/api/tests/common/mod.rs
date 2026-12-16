@@ -72,8 +72,8 @@ async fn seed_item(db: &SqlitePool, item: &Value) {
     let id = item["id"].as_i64();
     sqlx::query(
         "INSERT INTO media_items (id, source_id, kind, title, year, duration_ms, path, \
-         added_at, collection_id, season, number, artist) \
-         VALUES (?, 1, ?, ?, ?, ?, ?, COALESCE(?, '2000-01-01T00:00:00Z'), ?, ?, ?, ?)",
+            added_at, collection_id, season, number, artist) \
+            VALUES (?, 1, ?, ?, ?, ?, ?, COALESCE(?, '2000-01-01T00:00:00Z'), ?, ?, ?, ?)",
     )
     .bind(id)
     .bind(item["kind"].as_str())
