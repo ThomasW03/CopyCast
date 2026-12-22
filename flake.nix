@@ -53,24 +53,29 @@
         };
       };
     });
+
     packages = forAllSystems (system:
       nixpkgs.lib.packagesFromDirectoryRecursive {
         inherit (nixpkgs.legacyPackages.${system}) callPackage;
         directory = ./nix/packages;
       });
 
-    devShells = forAllSystems (system: {
-      default = let
-        pkgs = nixpkgs.legacyPackages.${system};
-        inherit (self.checks.${system}.pre-commit-check) shellHook enabledPackages;
-      in
-        pkgs.mkShell {
-          inherit shellHook;
-          buildInputs =
-            enabledPackages
-            ++ [
-            ];
-        };
+    devShells = forAllSystems (system: let
+      pkgs = nixpkgs.legacyPackages.${system};
+      pre-commit = self.checks.${system}.pre-commit-check;
+    in {
+      default = pkgs.mkShell {
+        inherit (pre-commit) shellHook;
+        buildInputs = pre-commit.enabledPackages;
+      };
+      rust = pkgs.mkShell {
+        inherit (pre-commit) shellHook;
+        buildInputs =
+          pre-commit.enabledPackages
+          ++ [
+            pkgs.cargo
+          ];
+      };
     });
   };
 }
