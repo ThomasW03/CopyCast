@@ -53,9 +53,11 @@
         };
       };
     });
-    # packages = forAllSystems (system: {
-    #   default = nixpkgs.legacyPackages.${system}.callPackage ./nix/package.nix {};
-    # });
+    packages = forAllSystems (system:
+      nixpkgs.lib.packagesFromDirectoryRecursive {
+        inherit (nixpkgs.legacyPackages.${system}) callPackage;
+        directory = ./nix/packages;
+      });
 
     devShells = forAllSystems (system: {
       default = let
