@@ -30,10 +30,10 @@ macro_rules! select_collections {
     ($rest:literal) => {
         concat!(
             "SELECT id, kind, title, subtitle, year, NULL AS poster_url, \
-             CASE WHEN kind = 'series' THEN (SELECT NULLIF(COUNT(DISTINCT season), 0) \
-              FROM media_items WHERE collection_id = collections.id) END AS season_count, \
-             (SELECT COUNT(*) FROM media_items WHERE collection_id = collections.id) AS item_count \
-             FROM collections ",
+            CASE WHEN kind = 'series' THEN (SELECT NULLIF(COUNT(DISTINCT season), 0) \
+            FROM media_items WHERE collection_id = collections.id) END AS season_count, \
+            (SELECT COUNT(*) FROM media_items WHERE collection_id = collections.id) AS item_count \
+            FROM collections ",
             $rest
         )
     };
