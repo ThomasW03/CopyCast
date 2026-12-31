@@ -19,6 +19,15 @@ flutter run
 
 On an Android emulator, the computer that runs the emulator is `10.0.2.2`: type that address on the first screen, since the network search does not cross the emulator.
 
+## Install on an Android phone
+
+Every CI run builds the APK: open the run of the pull request on GitHub, download the `copycast-remote-apk` artifact, unzip it and install `app-release.apk` on the phone (allow installs from unknown sources). It is signed with the debug key, so it is for testing only. To build it locally:
+
+```bash
+cd mobile
+flutter build apk --release
+```
+
 ## Test
 
 ```bash
