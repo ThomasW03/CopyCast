@@ -14,10 +14,20 @@ final class MdnsDiscovery implements DaemonDiscovery {
     StreamSubscription<BonsoirDiscoveryEvent>? events;
     Timer? timer;
 
+    var finished = false;
+
+    // Runs once: at the timeout, then again when the stream is cancelled or
+    // closed. bonsoir throws when a discovery is stopped twice.
     Future<void> finish() async {
+      if (finished) return;
+      finished = true;
       timer?.cancel();
       await events?.cancel();
-      await discovery?.stop();
+      try {
+        await discovery?.stop();
+      } on Object {
+        // Already stopped by the platform: nothing left to release.
+      }
       if (!found.isClosed) await found.close();
     }
 
