@@ -1,0 +1,28 @@
+[
+  {
+    "id": 4,
+    "kind": "episode",
+    "title": "Le premier signal",
+    "year": 2024,
+    "duration_ms": 2760000,
+    "poster_url": null,
+    "collection_id": 10,
+    "season": 1,
+    "number": 1,
+    "resume_position_ms": null,
+    "added_at": "2026-11-20T18:00:00Z"
+  },
+  {
+    "id": 5,
+    "kind": "episode",
+    "title": "La tour nord",
+    "year": 2024,
+    "duration_ms": 2640000,
+    "poster_url": null,
+    "collection_id": 10,
+    "season": 1,
+    "number": 2,
+    "resume_position_ms": 83000,
+    "added_at": "2026-11-27T18:00:00Z"
+  }
+]

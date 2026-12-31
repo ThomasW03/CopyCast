@@ -1,0 +1,3 @@
+# Dart and Flutter use two spaces (`dart format`).
+[*]
+indent_size = 2

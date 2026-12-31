@@ -21,7 +21,7 @@ The skeleton answers every route of the contract, but only `health` and the WebS
 | `POST /api/v1/pairing/requests` | Stub: fixed request, fixed code `482913` |
 | `POST /api/v1/pairing/requests/{requestId}/confirm` | Stub: always returns an example token |
 | `GET /api/v1/library/items` | Stub: three example films |
-| `GET /api/v1/library/items/{itemId}` | Stub: always the same item |
+| `GET /api/v1/library/items/{itemId}` | Stub: always the same item, even for an id that does not exist (the contract says `404`) |
 | `GET /api/v1/playback` | Stub: fixed state |
 | `POST /api/v1/playback/commands` | Stub: validates the command, logs it, answers `202` |
 | `GET /api/v1/queue` | Stub: two example films |
