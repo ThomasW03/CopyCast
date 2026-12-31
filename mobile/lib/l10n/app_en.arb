@@ -1,0 +1,265 @@
+{
+  "@@locale": "en",
+  "appTitle": "CopyCast Remote",
+  "@appTitle": {
+    "description": "Name of the application."
+  },
+  "loading": "Loading…",
+  "@loading": {
+    "description": "Read by screen readers while data loads."
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "Button that loads the data again after an error."
+  },
+  "errorUnreachable": "The media center does not answer. Check that the phone and the computer are on the same Wi-Fi network.",
+  "@errorUnreachable": {
+    "description": "Shown when the daemon cannot be reached."
+  },
+  "errorWithCode": "Something went wrong ({code}).",
+  "@errorWithCode": {
+    "description": "Shown when the daemon answered with an error.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "errorMalformed": "The media center sent an answer this app does not understand. Update the app or the media center.",
+  "@errorMalformed": {
+    "description": "Shown when the answer does not match the contract."
+  },
+  "reconnecting": "Connection lost. Reconnecting…",
+  "@reconnecting": {
+    "description": "Banner shown while the live link with the daemon is down."
+  },
+  "kindMovie": "Movie",
+  "@kindMovie": {
+    "description": "Kind of media: a movie."
+  },
+  "kindEpisode": "Episode",
+  "@kindEpisode": {
+    "description": "Kind of media: a TV episode."
+  },
+  "kindTrack": "Music",
+  "@kindTrack": {
+    "description": "Kind of media: a music track."
+  },
+  "kindPodcastEpisode": "Podcast",
+  "@kindPodcastEpisode": {
+    "description": "Kind of media: a podcast episode."
+  },
+  "allKinds": "All",
+  "@allKinds": {
+    "description": "Filter chip that shows every kind of media."
+  },
+  "connectTitle": "Find your media center",
+  "@connectTitle": {
+    "description": "Title of the first screen."
+  },
+  "connectIntro": "Start CopyCast on the computer of the living room, on the same Wi-Fi network as this phone.",
+  "@connectIntro": {
+    "description": "Explanation at the top of the first screen."
+  },
+  "foundOnNetwork": "On this network",
+  "@foundOnNetwork": {
+    "description": "Heading of the list of media centers found."
+  },
+  "searching": "Searching…",
+  "@searching": {
+    "description": "Shown while the network is searched."
+  },
+  "nothingFound": "No media center found.",
+  "@nothingFound": {
+    "description": "Shown when the network search found nothing."
+  },
+  "searchAgain": "Search again",
+  "@searchAgain": {
+    "description": "Button that searches the network again."
+  },
+  "enterAddress": "Or enter its address",
+  "@enterAddress": {
+    "description": "Heading of the form to type the address."
+  },
+  "hostLabel": "IP address or name",
+  "@hostLabel": {
+    "description": "Label of the address field."
+  },
+  "hostInvalid": "Enter an address such as 192.168.1.20.",
+  "@hostInvalid": {
+    "description": "Error under an invalid address."
+  },
+  "portLabel": "Port",
+  "@portLabel": {
+    "description": "Label of the port field."
+  },
+  "portInvalid": "Enter a number from 1 to 65535.",
+  "@portInvalid": {
+    "description": "Error under an invalid port."
+  },
+  "connect": "Connect",
+  "@connect": {
+    "description": "Button that checks the address and goes on to pairing."
+  },
+  "pairTitle": "Pair this phone",
+  "@pairTitle": {
+    "description": "Title of the pairing screen."
+  },
+  "pairingWith": "Media center at {address}",
+  "@pairingWith": {
+    "description": "Shows which daemon the phone pairs with.",
+    "placeholders": {
+      "address": {
+        "type": "String"
+      }
+    }
+  },
+  "nameStepIntro": "Choose the name the media center will show for this phone.",
+  "@nameStepIntro": {
+    "description": "Explanation of the first pairing step."
+  },
+  "deviceNameLabel": "Name of this phone",
+  "@deviceNameLabel": {
+    "description": "Label of the device name field."
+  },
+  "defaultDeviceName": "My phone",
+  "@defaultDeviceName": {
+    "description": "Name proposed for the phone."
+  },
+  "askToPair": "Show the code on the TV",
+  "@askToPair": {
+    "description": "Button that asks the daemon to pair."
+  },
+  "codeStepIntro": "Type the code shown on the living-room screen.",
+  "@codeStepIntro": {
+    "description": "Explanation of the second pairing step."
+  },
+  "codeExpires": "{minutes, plural, one{The code is valid for 1 minute.} other{The code is valid for {minutes} minutes.}}",
+  "@codeExpires": {
+    "description": "How long the code can be used.",
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "codeLabel": "Code",
+  "@codeLabel": {
+    "description": "Label of the code field."
+  },
+  "pair": "Pair",
+  "@pair": {
+    "description": "Button that confirms the code."
+  },
+  "wrongCode": "Wrong or expired code. Check the screen, or start over.",
+  "@wrongCode": {
+    "description": "Shown when the daemon refuses the code."
+  },
+  "startOver": "Start over",
+  "@startOver": {
+    "description": "Button that goes back to the first pairing step."
+  },
+  "remoteTitle": "Remote",
+  "@remoteTitle": {
+    "description": "Tab and title of the remote screen."
+  },
+  "libraryTitle": "Library",
+  "@libraryTitle": {
+    "description": "Tab and title of the library screen."
+  },
+  "forgetTitle": "Forget this media center",
+  "@forgetTitle": {
+    "description": "Button and dialog title to unpair."
+  },
+  "forgetBody": "This phone will no longer control it. You will have to pair it again.",
+  "@forgetBody": {
+    "description": "Explanation in the unpair dialog."
+  },
+  "forget": "Forget",
+  "@forget": {
+    "description": "Confirms the unpairing."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Closes a dialog without doing anything."
+  },
+  "nothingPlaying": "Nothing is playing",
+  "@nothingPlaying": {
+    "description": "Title shown when the player is stopped."
+  },
+  "stoppedHint": "Choose a media in the library.",
+  "@stoppedHint": {
+    "description": "Hint shown when the player is stopped."
+  },
+  "unknownMedia": "Unknown media",
+  "@unknownMedia": {
+    "description": "Title shown when the media playing is not in the library."
+  },
+  "statusPlaying": "Playing",
+  "@statusPlaying": {
+    "description": "Status of the player."
+  },
+  "statusPaused": "Paused",
+  "@statusPaused": {
+    "description": "Status of the player."
+  },
+  "positionOf": "{position} of {duration}",
+  "@positionOf": {
+    "description": "Read by screen readers on the position bar.",
+    "placeholders": {
+      "position": {
+        "type": "String"
+      },
+      "duration": {
+        "type": "String"
+      }
+    }
+  },
+  "pause": "Pause",
+  "@pause": {
+    "description": "Button that pauses."
+  },
+  "resume": "Resume",
+  "@resume": {
+    "description": "Button that resumes."
+  },
+  "skipBack": "Back {seconds} seconds",
+  "@skipBack": {
+    "description": "Button that seeks back.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "skipForward": "Forward {seconds} seconds",
+  "@skipForward": {
+    "description": "Button that seeks forward.",
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "volumeDown": "Volume down",
+  "@volumeDown": {
+    "description": "Button that lowers the volume."
+  },
+  "volumeUp": "Volume up",
+  "@volumeUp": {
+    "description": "Button that raises the volume."
+  },
+  "volumeLevel": "Volume {level}%",
+  "@volumeLevel": {
+    "description": "Read by screen readers on the volume slider.",
+    "placeholders": {
+      "level": {
+        "type": "int"
+      }
+    }
+  },
+  "emptyLibrary": "No media here yet.",
+  "@emptyLibrary": {
+    "description": "Shown when the library, or the filter, has no media."
+  }
+}

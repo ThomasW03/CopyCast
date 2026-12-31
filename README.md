@@ -35,6 +35,7 @@ To be completed. Tests will run with a single command.
 ## Documentation
 
 - [Documentation index](docs/README.md)
+- [Remote app](mobile/README.md)
 - [Architecture decisions](docs/adr/)
 - [Contributing](CONTRIBUTING.md)
 - [Changelog](CHANGELOG.md)
@@ -45,7 +46,7 @@ AI tools are allowed on this project and are declared here. Every generated chan
 
 | Tool | Used for |
 | --- | --- |
-| _to be filled_ | _code, tests, documentation, visuals_ |
+| Claude Code (Claude Opus 5.5) | Code, tests and documentation of the remote app (`mobile/`), reviewed by the team |
 
 ## Third-party services and attribution
 
