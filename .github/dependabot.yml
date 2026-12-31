@@ -9,6 +9,14 @@ updates:
       prefix: "ci"
 
   - package-ecosystem: pub
+    directory: /app
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: "build"
+      include: scope
+
+  - package-ecosystem: pub
     directory: /mobile
     schedule:
       interval: weekly

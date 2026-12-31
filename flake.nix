@@ -41,9 +41,9 @@
 
           editorconfig-checker = {
             enable = true;
-            # Generated, never edited by hand: the Android and iOS projects
-            # that `flutter create` writes.
-            excludes = ["flake.lock" "^mobile/(android|ios)/"];
+            # Generated, never edited by hand: the platform projects that
+            # `flutter create` writes for the living-room and remote apps.
+            excludes = ["flake.lock" "^app/(windows|linux)/" "^mobile/(android|ios)/"];
           };
 
           commitizen.enable = true;

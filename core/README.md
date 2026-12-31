@@ -77,3 +77,13 @@ Run a single test with `cargo test <name>`, for example `cargo test health`.
 - One responsibility per file, at most 300 lines per file.
 - Small functions that do one thing.
 - Code, comments and documentation are written in English.
+
+## Demo films
+
+The library scan does not exist yet. To fill the database with the films of `demo-library/`, run the daemon once, then from the repository root:
+
+```bash
+python scripts/seed-demo-db.py
+```
+
+It takes the same `--data-dir` option as the daemon.

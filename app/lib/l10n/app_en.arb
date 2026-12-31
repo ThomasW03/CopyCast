@@ -1,0 +1,202 @@
+{
+  "@@locale": "en",
+  "appTitle": "CopyCast",
+  "@appTitle": {
+    "description": "Name of the application, shown in the window title."
+  },
+  "homeTitle": "CopyCast Video Club",
+  "@homeTitle": {
+    "description": "Title of the home screen."
+  },
+  "sectionMovies": "Movies",
+  "@sectionMovies": {
+    "description": "Home section that lists the movies."
+  },
+  "sectionSeries": "Series",
+  "@sectionSeries": {
+    "description": "Home section that lists the TV series."
+  },
+  "sectionMusic": "Music",
+  "@sectionMusic": {
+    "description": "Home section that lists the music."
+  },
+  "sectionPodcasts": "Podcasts",
+  "@sectionPodcasts": {
+    "description": "Home section that lists the podcasts."
+  },
+  "sectionSettings": "Settings",
+  "@sectionSettings": {
+    "description": "Home section that opens the settings."
+  },
+  "comingSoon": "Coming soon.",
+  "@comingSoon": {
+    "description": "Shown on a section that is not built yet."
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Button that returns to the previous screen."
+  },
+  "home": "Home",
+  "@home": {
+    "description": "Button that returns to the home screen."
+  },
+  "inYourLibrary": "In your library",
+  "@inYourLibrary": {
+    "description": "Heading of the row of media on the home screen."
+  },
+  "loading": "Loading…",
+  "@loading": {
+    "description": "Read by screen readers while data loads."
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "Button that loads the data again after an error."
+  },
+  "errorUnreachable": "The CopyCast service does not answer. Check that it is running on this computer.",
+  "@errorUnreachable": {
+    "description": "Shown when the daemon cannot be reached."
+  },
+  "errorWithCode": "Something went wrong ({code}).",
+  "@errorWithCode": {
+    "description": "Shown when the daemon answered with an error.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "emptySection": "Nothing on this shelf yet.",
+  "@emptySection": {
+    "description": "Shown on a section with no media."
+  },
+  "emptyTape": "Empty",
+  "@emptyTape": {
+    "description": "Word on the cassette drawn when the library is empty."
+  },
+  "errorUnreachableTitle": "The CopyCast service does not answer.",
+  "@errorUnreachableTitle": {
+    "description": "Title on the home screen when the daemon cannot be reached."
+  },
+  "errorUnreachableHint": "Check that it is running on this computer.",
+  "@errorUnreachableHint": {
+    "description": "Explanation under errorUnreachableTitle."
+  },
+  "resumeShelf": "Continue watching",
+  "@resumeShelf": {
+    "description": "Heading of the shelf of media to resume."
+  },
+  "resumeShelfEmpty": "Nothing to resume yet.",
+  "@resumeShelfEmpty": {
+    "description": "Shown on the empty shelf of media to resume."
+  },
+  "recentShelf": "New arrivals",
+  "@recentShelf": {
+    "description": "Heading of the shelf of recently added media."
+  },
+  "recentShelfEmpty": "No new arrivals yet.",
+  "@recentShelfEmpty": {
+    "description": "Shown on the empty shelf of recently added media."
+  },
+  "emptyLibrary": "The library is empty.",
+  "@emptyLibrary": {
+    "description": "Shown on the home screen when the library has no media."
+  },
+  "search": "Search",
+  "@search": {
+    "description": "Label of the search box."
+  },
+  "noResults": "No result for “{query}”.",
+  "@noResults": {
+    "description": "Shown when the search finds nothing.",
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "play": "Play",
+  "@play": {
+    "description": "Button that plays the media."
+  },
+  "pause": "Pause",
+  "@pause": {
+    "description": "Label shown while the media is playing, to pause it."
+  },
+  "playerHint": "OK: play or pause  ·  Left and right: 10 s  ·  Back: leave",
+  "@playerHint": {
+    "description": "Keys of the remote, shown under the player."
+  },
+  "playerError": "The media could not be played.",
+  "@playerError": {
+    "description": "Shown in the player when the media cannot be opened or played."
+  },
+  "soonTape": "Soon",
+  "@soonTape": {
+    "description": "Word on the cassette drawn on an empty section."
+  },
+  "rewinding": "Rewinding…",
+  "@rewinding": {
+    "description": "Shown under the cassette while data loads."
+  },
+  "noSignal": "No signal",
+  "@noSignal": {
+    "description": "Title of the screen shown when the daemon cannot be reached."
+  },
+  "movieCount": "{count, plural, one{{count} movie} other{{count} movies}}",
+  "@movieCount": {
+    "description": "Number of movies in a grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "episodeCount": "{count, plural, one{{count} episode} other{{count} episodes}}",
+  "@episodeCount": {
+    "description": "Number of series or podcast episodes in a grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "trackCount": "{count, plural, one{{count} track} other{{count} tracks}}",
+  "@trackCount": {
+    "description": "Number of music tracks in a grid.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonCount": "{count, plural, one{{count} season} other{{count} seasons}}",
+  "@seasonCount": {
+    "description": "Number of seasons of a series, on its card and its screen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonTab": "Season {number}",
+  "@seasonTab": {
+    "description": "Label of the tab that chooses a season of a series.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "seasonEpisode": "S{season} E{number}",
+  "@seasonEpisode": {
+    "description": "Season and position of an episode, shown on its detail screen.",
+    "placeholders": {
+      "season": {
+        "type": "int"
+      },
+      "number": {
+        "type": "int"
+      }
+    }
+  }
+}
